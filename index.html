@@ -137,9 +137,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .stamp{position:absolute;right:18px;top:18px;border:2px solid #c0392b;color:#c0392b;font-weight:700;padding:4px 8px;transform:rotate(6deg);font-family:Arial,sans-serif;font-size:12px;letter-spacing:.06em}
 .paper.hand{font-family:"Comic Sans MS","Bradley Hand","Segoe Print",cursive}
 .paper.thermal{font-family:ui-monospace,Menlo,Consolas,monospace;max-width:300px;font-size:11.5px}
-.scan{position:absolute;left:0;right:0;height:70px;top:-80px;background:linear-gradient(180deg,rgba(255,199,44,0),rgba(255,199,44,.35),rgba(255,199,44,0));pointer-events:none}
-.scanning .scan{animation:scan 1.5s ease-in-out 1}
-@keyframes scan{0%{top:-80px}100%{top:100%}}
 .hl{background:rgba(255,199,44,.45);border-radius:2px}
 .status-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px;min-height:20px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:pulse 1s infinite}
@@ -270,7 +267,6 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
 .paper.photo img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:8px}
 .pdfcard{background:var(--card);border-radius:10px;padding:40px 20px;text-align:center;color:var(--muted);font-family:inherit}
 .pdfcard b{display:block;color:var(--ink);font-size:15px;margin-top:8px;word-break:break-all}
-.scan-loop .scan{animation:scan 1.6s ease-in-out infinite}
 .skel{height:56px;border-radius:10px;background:linear-gradient(90deg,var(--bg) 25%,var(--line) 50%,var(--bg) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
 .aibadge{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--act-bg);color:var(--act-ink)}
@@ -278,6 +274,77 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
 .toast.in{opacity:1;transform:translateX(-50%)}
 .foot{margin-top:28px;font-size:12px;color:var(--muted)}
 .hide{display:none!important}
+
+/* ---- hero product shot ---- */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center;position:relative}
+.shot{position:relative;height:300px;perspective:1100px;margin:-40px -10px -40px 0}
+.phone{position:absolute;left:50%;top:22px;width:228px;margin-left:-114px;border-radius:30px;background:#18181b;padding:8px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px rgba(0,0,0,.55),0 0 80px rgba(255,199,44,.18);
+  transform:rotateY(calc(-16deg + var(--ty,0deg))) rotateX(calc(8deg + var(--tx,0deg))) rotateZ(3deg);transform-style:preserve-3d;transition:transform .5s var(--ease);
+  animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{50%{translate:0 -8px}}
+.phone .scr{background:var(--bg);border-radius:23px;overflow:hidden;padding:12px 10px 14px;color:var(--ink);font-size:9.5px;height:330px}
+.phone .notch{width:64px;height:14px;background:#18181b;border-radius:0 0 10px 10px;margin:-12px auto 8px}
+.phone .ttl{display:flex;align-items:center;gap:6px;font-weight:800;font-size:11px;margin-bottom:8px}
+.phone .ttl svg{width:16px;height:16px}
+.mbill{background:#fff;color:#222;border-radius:3px;padding:9px 10px;font-family:Georgia,serif;box-shadow:0 2px 8px rgba(0,0,0,.18);transform:rotate(-1.5deg);position:relative;overflow:hidden}
+.mbill .co{font-weight:700;font-size:9px;letter-spacing:.03em}
+.mbill .ln{height:4px;background:#e4e4e7;border-radius:2px;margin-top:5px}
+.mbill .ln.s{width:60%}.mbill .ln.m{width:80%}
+.mbill .st{position:absolute;right:7px;top:7px;border:1.5px solid #c0392b;color:#c0392b;font:700 7px Arial,sans-serif;padding:2px 4px;transform:rotate(8deg);letter-spacing:.05em}
+.mbill .hl2{display:inline-block;width:34px;height:7px;background:rgba(255,199,44,.6);border-radius:2px;vertical-align:middle}
+.mbill .sweep{position:absolute;left:0;right:0;height:2px;background:#FFC72C;box-shadow:0 0 10px 2px rgba(255,199,44,.8);top:-4px;animation:msweep 3.2s ease-in-out infinite}
+@keyframes msweep{0%{top:-4px;opacity:1}55%{top:100%;opacity:1}56%,100%{top:100%;opacity:0}}
+.mflag{margin-top:9px;background:var(--red-bg);border:1px solid var(--red);border-radius:9px;padding:7px 8px;display:flex;gap:6px;animation:flagpop 3.2s ease-in-out infinite}
+.mflag i{flex:none;width:15px;height:15px;border-radius:50%;background:var(--red);color:#fff;font:800 9px/15px system-ui;text-align:center;font-style:normal}
+.mflag b{display:block;font-size:9.5px;color:var(--red)}
+.mflag span{font-size:8.5px;color:var(--muted)}
+@keyframes flagpop{0%,50%{transform:scale(.96);opacity:.55}60%{transform:scale(1.03);opacity:1}68%,100%{transform:none;opacity:1}}
+.mrow{display:flex;gap:6px;margin-top:8px}
+.mrow>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 7px}
+.mrow .l{font-size:7.5px;color:var(--muted);font-weight:600}.mrow .v{font-weight:700;font-size:10px}
+.mfoot{margin-top:8px;display:flex;align-items:center;gap:8px;background:var(--strong);color:#fff;border-radius:10px;padding:7px 8px}
+.mfoot .l{font-size:7.5px;color:#aab3bb}.mfoot .v{font-weight:800;font-size:12px}
+.mbtn{margin-top:8px;background:var(--act-bg);color:var(--act-ink);border-radius:8px;text-align:center;font-weight:700;padding:6px;font-size:9.5px}
+.badge-f{position:absolute;right:-6px;top:112px;background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;font-size:11px;font-weight:700;display:flex;gap:7px;align-items:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);transform:rotate(-4deg);animation:floaty 6s ease-in-out -3s infinite;z-index:2}
+.badge-f i{width:18px;height:18px;border-radius:50%;background:var(--green);color:var(--fi-ink);display:grid;place-items:center;font-style:normal;font-size:11px}
+.badge-f small{display:block;font-weight:500;color:var(--muted);font-size:10px}
+/* ---- countdown ring ---- */
+.ring{position:relative;flex:none;width:var(--sz,74px);height:var(--sz,74px)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .trk{fill:none;stroke:var(--line);stroke-width:7}
+.ring .prog{fill:none;stroke:var(--yellow);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.2s var(--ease)}
+.ring.soon .prog{stroke:var(--orange)}.ring.late .prog{stroke:var(--red)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.ring .c b{font-size:calc(var(--sz,74px)*.3);font-weight:800;font-variant-numeric:tabular-nums}
+.ring .c span{font-size:calc(var(--sz,74px)*.125);color:var(--muted);font-weight:600;margin-top:2px}
+.eqrow .owe{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.phone .ring .trk{stroke:rgba(255,255,255,.15)}.phone .ring .c span{color:#aab3bb}
+/* ---- supplier avatars ---- */
+.who{display:flex;align-items:center;gap:10px}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;letter-spacing:.02em;
+  background:hsl(var(--h) 80% 90%);color:hsl(var(--h) 65% 28%);box-shadow:0 0 0 1px hsl(var(--h) 60% 80%) inset}
+:root[data-theme=dark] .av{background:hsl(var(--h) 55% 16%);color:hsl(var(--h) 85% 72%);box-shadow:0 0 0 1px hsl(var(--h) 50% 28%) inset}
+.av.ai{background:var(--act-bg);color:var(--act-ink);box-shadow:none}
+/* ---- scan ---- */
+.scan{position:absolute;left:0;right:0;height:90px;top:-100px;pointer-events:none;z-index:3;
+  background:linear-gradient(180deg,rgba(255,199,44,0),rgba(255,199,44,.16) 80%,rgba(255,199,44,.32));border-bottom:2px solid #FFC72C;
+  box-shadow:0 10px 18px -6px rgba(255,199,44,.7);opacity:0}
+.scanning .scan{animation:scan var(--scan-d,2.2s) cubic-bezier(.45,0,.55,1) 1 forwards}
+.scan-loop .scan{animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{0%{top:-100px;opacity:1}92%{opacity:1}100%{top:calc(100% - 88px);opacity:0}}
+.scanning .paper{filter:saturate(.9)}
+.paper.pre .hl:not(.lit){background:transparent;box-shadow:none}
+.paper .hl{transition:background-color .25s ease,box-shadow .25s ease}
+.paper .hl.lit{animation:litpop .6s var(--ease)}
+@keyframes litpop{0%{box-shadow:0 0 0 0 rgba(255,199,44,.9);background:rgba(255,199,44,.9)}100%{box-shadow:0 0 0 6px rgba(255,199,44,0);background:rgba(255,199,44,.45)}}
+.f{position:relative}
+.f::after{content:'✓';position:absolute;right:8px;top:8px;width:17px;height:17px;border-radius:50%;background:var(--green);color:var(--fi-ink);font-size:10px;font-weight:800;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1) .18s}
+.f.unsure::after{content:'?';background:var(--yellow);color:#111}
+.f.in::after{transform:scale(1)}
+.f .l{padding-right:22px}
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr}.shot{display:none}}
 /* collapsed rail: hover to expand */
 @media (hover:hover) and (min-width:761px){
   .side{width:72px;transition:width .34s var(--ease) .12s}
@@ -349,10 +416,30 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
     <section id="v-intro">
       <div class="hero">
         <div class="rings"></div>
+        <div class="hero-grid">
+        <div>
         <span class="pill demo">Prototype · fictional demo data</span>
         <h2>Get your VAT right,<br><span class="y">and see tax day coming.</span></h2>
         <p>Mo Partner reads the supplier bills a business pays, catches the VAT mistakes hidden in them, and shows how much VAT you'll owe MRA, and when.</p>
         <button class="go" data-go="bills">Start the demo →</button>
+        </div>
+        <div class="shot" id="shot" aria-hidden="true">
+          <div class="phone" id="phone"><div class="scr">
+            <div class="notch"></div>
+            <div class="ttl"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FFC72C"/><path d="M14 44V27c0-4 3-7 7-7s7 3 7 7v17M28 27c0-4 3-7 7-7s7 3 7 7v17" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="44" r="4" fill="#111"/></svg>Check this bill</div>
+            <div class="mbill"><div class="sweep"></div><span class="st">CREDIT NOTE</span>
+              <div class="co">LANTANA OFFICE<br>SUPPLIES LTD</div>
+              <div class="ln m"></div><div style="margin-top:5px;font-size:7.5px">No. <span class="hl2"></span> &nbsp;Ref <span class="hl2"></span></div>
+              <div class="ln"></div><div class="ln s"></div><div class="ln"></div>
+            </div>
+            <div class="mflag"><i>!</i><div><b>Credit note, not an invoice</b><span>Typed by hand, VAT would be off by Rs 735.00</span></div></div>
+            <div class="mrow"><div><div class="l">Detected as</div><div class="v">Credit note</div></div><div><div class="l">VAT</div><div class="v">−Rs 367.50</div></div></div>
+            <div class="mfoot"><div class="ring" style="--sz:40px" data-ring><svg viewBox="0 0 80 80"><circle class="trk" cx="40" cy="40" r="34"/><circle class="prog" cx="40" cy="40" r="34"/></svg><div class="c"><b data-days>21</b></div></div><div><div class="l">VAT owed · <span data-left>21 days left</span></div><div class="v">Rs 78,632.35</div></div></div>
+            <div class="mbtn">Confirm credit note</div>
+          </div></div>
+          <div class="badge-f"><i>✓</i><div>3 mistakes caught<small>before filing</small></div></div>
+        </div>
+        </div>
       </div>
       <div class="steps">
         <div class="card step"><div class="num">1</div><b>Upload a bill</b><span>A photo, scan or PDF of any supplier bill: paper, WhatsApp, email.</span></div>
@@ -461,7 +548,7 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
         <div class="op">−</div>
         <div><div class="l">Input VAT (confirmed bills)</div><div class="v" id="vIn"></div></div>
         <div class="op">=</div>
-        <div class="owe"><div class="l">VAT owed by 20 Dec</div><div class="v" id="vOwe"></div></div>
+        <div class="owe"><div><div class="l">VAT owed by 20 Dec</div><div class="v" id="vOwe"></div></div><div class="ring" data-ring title="Days until VAT is due on 20 Dec"><svg viewBox="0 0 80 80"><circle class="trk" cx="40" cy="40" r="34"/><circle class="prog" cx="40" cy="40" r="34"/></svg><div class="c"><b data-days>21</b><span>days left</span></div></div></div>
       </div>
       <div class="note" id="pendingNote"></div>
       <div class="card cmp2" id="cmpCard">
@@ -678,6 +765,7 @@ function go(view, id){
   if(view==='bills') renderBills();
   if(view==='check') renderCheck(id ? true : false);
   if(view==='vat') renderVat();
+  if(view==='vat'||view==='intro') renderRings();
   const h = view==='check' && state.current ? '#check/'+state.current : '#'+view;
   if(location.hash!==h) history.replaceState(null,'',h);
   window.scrollTo({top:0,behavior:'instant'});
@@ -685,6 +773,47 @@ function go(view, id){
 document.addEventListener('click', e=>{
   const g = e.target.closest('[data-go]'); if(g){ go(g.dataset.go); }
 });
+
+/* supplier avatars */
+const AV_SKIP=/^(ltd|ltée|ltee|limited|co|company|gmbh|sa|sarl|plc|inc|the|de|des|du|la|le|les|and|et)$/i;
+function avatar(name, reading){
+  if(reading) return '<span class="av ai">AI</span>';
+  const raw=String(name).replace(/&[a-z#0-9]+;/gi,' ').replace(/\.[a-z0-9]{2,4}$/i,'');
+  const words=raw.split(/[^A-Za-zÀ-ÿ0-9]+/).filter(w=>w && !AV_SKIP.test(w));
+  const ini=((words[0]||'?')[0]+((words[1]||'')[0]||'')).toUpperCase();
+  let h=0; for(const c of raw) h=(h*31+c.charCodeAt(0))%360;
+  return `<span class="av" style="--h:${h}" aria-hidden="true">${esc(ini)}</span>`;
+}
+
+/* tax-day countdown */
+const DUE_DATE=new Date(2026,11,20), PERIOD_START=new Date(2026,10,1);
+function daysLeft(){
+  const t=new Date(); t.setHours(0,0,0,0);
+  const d=Math.round((DUE_DATE-t)/864e5);
+  return (d<0||d>49) ? 21 : d;   // outside the demo window, show the demo setting
+}
+function renderRings(){
+  const d=daysLeft(), total=Math.round((DUE_DATE-PERIOD_START)/864e5), C=2*Math.PI*34;
+  const frac=Math.max(0.04,Math.min(1,1-d/total));
+  document.querySelectorAll('[data-ring]').forEach(r=>{
+    const p=r.querySelector('.prog'); p.style.strokeDasharray=C;
+    p.style.transition='none'; p.style.strokeDashoffset=C; void p.getBoundingClientRect(); p.style.transition='';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ p.style.strokeDashoffset=C*(1-frac); }));
+    r.classList.toggle('soon', d<=10 && d>3); r.classList.toggle('late', d<=3);
+    r.querySelector('[data-days]').textContent=d;
+    const sp=r.querySelector('.c span'); if(sp) sp.textContent=d===1?'day left':'days left';
+  });
+  document.querySelectorAll('[data-left]').forEach(e=>e.textContent=`${d} day${d===1?'':'s'} left`);
+}
+
+/* hero tilt */
+(function(){
+  const hero=document.querySelector('.hero'), ph=document.getElementById('phone');
+  if(!hero||!ph||!matchMedia('(hover:hover)').matches) return;
+  hero.addEventListener('mousemove',e=>{ const r=hero.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    ph.style.setProperty('--ty',(x*10).toFixed(2)+'deg'); ph.style.setProperty('--tx',(-y*8).toFixed(2)+'deg'); });
+  hero.addEventListener('mouseleave',()=>{ ph.style.setProperty('--ty','0deg'); ph.style.setProperty('--tx','0deg'); });
+})();
 
 /* bills */
 function renderBills(){
@@ -700,9 +829,9 @@ function renderBills(){
   state.uploaded.slice().reverse().forEach(id=>{
     const x=sample(id), st=state.status[id], ok=st==='ok';
     const label = ok?'Confirmed': st==='reading'?'Reading…': st==='error'?'Couldn\'t read':'Needs review';
-    rows.push(`<tr><td><b>${x.supplier}</b><div class="sm">${x.fields[1][1]}${x.live?' · read by AI':''}</div></td><td>${x.docType}</td><td class="num">${ok?fmt(x.vat):'<span class="sm">pending</span>'}</td><td><span class="st ${ok?'ok':'rev'}">${label}</span></td><td class="num"><button class="btn ${ok?'ghost':'dark'}" onclick="go('check','${id}')">${ok?'Open':'Review'}</button></td></tr>`);
+    rows.push(`<tr><td><div class="who">${avatar(x.supplier, st==='reading')}<div><b>${x.supplier}</b><div class="sm">${x.fields[1][1]}${x.live?' · read by AI':''}</div></div></div></td><td>${x.docType}</td><td class="num">${ok?fmt(x.vat):'<span class="sm">pending</span>'}</td><td><span class="st ${ok?'ok':'rev'}">${label}</span></td><td class="num"><button class="btn ${ok?'ghost':'dark'}" onclick="go('check','${id}')">${ok?'Open':'Review'}</button></td></tr>`);
   });
-  BASE.forEach(b=>rows.push(`<tr><td><b>${b.supplier}</b><div class="sm">${b.ref.split(' · ')[1]}</div></td><td>${b.type}</td><td class="num">${fmt(b.vat)}</td><td><span class="st ok">Confirmed</span></td><td></td></tr>`));
+  BASE.forEach(b=>rows.push(`<tr><td><div class="who">${avatar(b.supplier)}<div><b>${b.supplier}</b><div class="sm">${b.ref.split(' · ')[1]}</div></div></div></td><td>${b.type}</td><td class="num">${fmt(b.vat)}</td><td><span class="st ok">Confirmed</span></td><td></td></tr>`));
   $('billRows').innerHTML=rows.join('');
   const pending=state.uploaded.filter(id=>state.status[id]!=='ok').length;
   $('billCount').textContent=`${BASE.length+state.uploaded.length} bills · ${pending} to check`;
@@ -924,7 +1053,18 @@ function renderCheck(animate){
   if(fresh){
     state.status[id]='review';
     $('statusLine').innerHTML= x.live ? '<span class="dot"></span> Filling in what the AI read…' : '<span class="dot"></span> Reading the document…';
-    const w=$('docWrap'); w.classList.remove('scanning'); if(!x.live){ void w.offsetWidth; w.classList.add('scanning'); }
+    const w=$('docWrap'); w.classList.remove('scanning');
+    if(!x.live){
+      const SD=2200; w.style.setProperty('--scan-d',SD+'ms');
+      const pp=$('paper'); pp.classList.add('pre'); void w.offsetWidth; w.classList.add('scanning');
+      const H=w.clientHeight, wr=w.getBoundingClientRect();
+      pp.querySelectorAll('.hl').forEach(el=>{
+        const y=el.getBoundingClientRect().top-wr.top+el.offsetHeight/2;
+        const t=Math.max(0,Math.min(SD,(y+100)/(H-88+100)*SD));
+        timers.push(setTimeout(()=>el.classList.add('lit'),t));
+      });
+      timers.push(setTimeout(()=>{ pp.classList.remove('pre'); w.classList.remove('scanning'); },SD+50));
+    }
     $('typeBar').style.opacity=0; $('totals').classList.remove('in'); $('actions').style.opacity=0;
     document.querySelectorAll('#fields .f').forEach((el,i)=>timers.push(setTimeout(()=>el.classList.add('in'),700+i*170)));
     const tF=700+x.fields.length*170;
