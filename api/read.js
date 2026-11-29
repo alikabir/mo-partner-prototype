@@ -101,19 +101,6 @@ async function readWith(id, data, mediaType) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    const st = String(req.query?.selftest || '');
-    if (['credit-note', 'market-receipt', 'euro-invoice'].includes(st)) { // TEMPORARY self-test on bundled fictional samples
-      const ip0 = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-      if (limited(ip0)) return res.status(429).json({ ok: false, error: 'rate limited' });
-      try {
-        const img = await fetch(`https://${req.headers.host}/samples/${st}.jpg`);
-        const data = Buffer.from(await img.arrayBuffer()).toString('base64');
-        const { result, ms } = await read(data, 'image/jpeg');
-        return res.status(200).json({ ok: true, model: MODEL, ms, result });
-      } catch (e) {
-        return res.status(502).json({ ok: false, error: String(e?.name) + ': ' + String(e?.message).slice(0, 300) });
-      }
-    }
     return res.status(200).json({ ok: true, model: MODEL, note: 'POST a fictional bill image to read it.' });
   }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Use POST.' });
