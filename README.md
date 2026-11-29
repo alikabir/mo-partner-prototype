@@ -17,6 +17,7 @@ Clickable prototype of **Mo Partner**, a tool that reads and checks supplier bil
    - an invoice in French (facture)
 3. **Check a bill**: watch the bill being read, see the fields, the detected document type and the flags with their reasons, then confirm it. For risky bills it shows how far the VAT return would be off if the bill were typed in by hand.
 4. **VAT calendar**: output VAT minus confirmed input VAT gives the VAT owed and its due date, plus the cash gap from customer invoices not yet paid.
+5. **Same month, two ways**: on the VAT calendar, toggle between *Typed by hand* and *Checked by Mo Partner* to see the same month's return both ways, how much VAT the hand-typed version under-declares, and the penalty risk.
 
 ## How it's built
 

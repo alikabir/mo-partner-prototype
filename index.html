@@ -166,6 +166,40 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .bar i{display:block;height:100%;background:var(--orange)}
 .later{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:var(--muted)}
 .later b{color:var(--ink)}
+/* compare: typed by hand vs Mo Partner */
+.cmp2{margin-top:18px;overflow:hidden}
+.cmp-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 18px 12px}
+.cmp-head b{font-size:16px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 14px;font-weight:700;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#111;color:#fff}
+.seg button.on.mp{background:var(--green)}
+.cmp-grid{display:grid;grid-template-columns:260px 1fr;gap:18px;padding:0 18px 16px}
+.cmp-grid>*{min-width:0}
+.mini{background:var(--bg);border-radius:12px;padding:6px 14px}
+.mini .r{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mini .r:last-child{border-bottom:0}
+.mini .r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .r.owe{font-size:15px}
+.mini .r.owe b{font-size:20px}
+.cmp-tbl td{padding:9px 10px;font-size:13.5px}
+.cmp-tbl .how{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap;display:inline-block}
+.how.bad{background:var(--red-bg);color:var(--red)}
+.how.good{background:var(--green-bg);color:var(--green)}
+.how.plain{background:var(--bg);color:var(--muted)}
+.cmp-tbl .mtag{display:none}
+.cmp-tbl tr.badrow td{background:#fff7f6}
+.cmp-tbl tr.goodrow td{background:#f5fbf8}
+.cmp-tbl .num{transition:color .3s}
+.verdict{display:flex;gap:14px;align-items:center;padding:16px 18px;transition:background .3s}
+.verdict.bad{background:var(--red-bg)}
+.verdict.good{background:var(--green-bg)}
+.verdict .vi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px}
+.verdict.bad .vi{background:var(--red)}
+.verdict.good .vi{background:var(--green)}
+.verdict b{font-size:16px;display:block}
+.verdict span{font-size:13.5px}
+.verdict .src{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;opacity:0;transition:.3s;z-index:20;max-width:92vw}
 .toast.in{opacity:1;transform:translateX(-50%)}
 .foot{margin-top:28px;font-size:12px;color:var(--muted)}
@@ -196,6 +230,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   .doc-wrap{min-height:0;padding:14px}
   .paper.has-stamp .co,.paper.has-stamp .meta:first-of-type{padding-right:0;margin-top:30px}
   .top{flex-direction:column}
+  .cmp-grid{grid-template-columns:1fr}
+  .cmp-tbl .mtag{display:block;margin-top:5px}
+  .cmp-tbl .howcol{display:none}
+  .cmp-tbl .how{white-space:normal}
+  .seg{width:100%}
+  .seg button{flex:1;padding:8px 6px;font-size:12.5px}
+  .verdict{align-items:flex-start}
   .cal .d{min-height:44px;font-size:11px}
   .cal small{font-size:9.5px}
 }
@@ -328,6 +369,24 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
         <div class="owe"><div class="l">VAT owed by 20 Dec</div><div class="v" id="vOwe"></div></div>
       </div>
       <div class="note" id="pendingNote"></div>
+      <div class="card cmp2" id="cmpCard">
+        <div class="cmp-head">
+          <div><b>Same month, two ways</b><div class="sm">All 9 November supplier bills: typed in by a clerk, or checked by Mo Partner.</div></div>
+          <div class="seg" id="seg"><button data-m="hand" class="on">Typed by hand</button><button data-m="mp" class="mp">Checked by Mo Partner</button></div>
+        </div>
+        <div class="cmp-grid">
+          <div class="mini">
+            <div class="r"><span>Output VAT (sales)</span><b id="cOut"></b></div>
+            <div class="r"><span>Input VAT claimed</span><b id="cIn"></b></div>
+            <div class="r owe"><span>Declared to MRA</span><b id="cOwe"></b></div>
+          </div>
+          <div class="tbl-wrap"><table class="cmp-tbl">
+            <thead><tr><th>Bill</th><th class="howcol">How it was entered</th><th class="num">Input VAT</th></tr></thead>
+            <tbody id="cmpRows"></tbody>
+          </table></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
       <div class="grid2" style="margin-top:18px">
         <div class="card pad">
           <b>December 2026</b>
@@ -667,8 +726,50 @@ function renderVat(){
   const pct=Math.min(100,Math.round(unpaidVat/owe*100));
   $('gapBar').style.width=pct+'%';
   $('gapPct').textContent=`${pct}% of the VAT owed must come from cash you already have.`;
+  renderCompare();
   $('unpaidRows').innerHTML=UNPAID.map(u=>`<tr><td><b>${u.c}</b></td><td>${u.due}</td><td class="num">${fmt(u.total)}</td><td class="num">${fmt(u.vat)}</td><td><span class="st rev">After VAT due date</span></td></tr>`).join('');
 }
+
+/* compare: typed by hand vs Mo Partner */
+const HAND_NOTE = {cn:'Credit note typed as a normal invoice', nv:'15% VAT claimed from a non-VAT supplier', fx:'Foreign bill treated as local, with VAT'};
+const MP_NOTE = {cn:'Credit note: amount reversed', nv:'No VAT to claim', fx:'Foreign bill: no Mauritian VAT'};
+let cmpMode = 'hand';
+function cmpTotals(mode){
+  let inp = BASE.reduce((a,b)=>a+b.vat,0);
+  SAMPLES.forEach(x=>{ inp += (mode==='hand' && x.typedWrong!=null) ? x.typedWrong : x.vat; });
+  inp = Math.round(inp*100)/100;
+  return {inp, owe: Math.round((OUTPUT_VAT-inp)*100)/100};
+}
+function tween(el, to){
+  const from = parseFloat(el.dataset.v||to); el.dataset.v = to;
+  const t0 = performance.now(), d = 450;
+  (function step(t){ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3);
+    el.textContent = fmt(Math.round((from+(to-from)*e)*100)/100);
+    if(k<1) requestAnimationFrame(step); })(t0);
+}
+function renderCompare(){
+  const hand = cmpMode==='hand', T = cmpTotals(cmpMode), H = cmpTotals('hand'), C = cmpTotals('mp');
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on', b.dataset.m===cmpMode));
+  $('cOut').textContent = fmt(OUTPUT_VAT); tween($('cIn'), T.inp); tween($('cOwe'), T.owe);
+  const rows = SAMPLES.map(x=>{
+    const risky = x.typedWrong!=null;
+    const v = hand && risky ? x.typedWrong : x.vat;
+    const cls = risky ? (hand?'badrow':'goodrow') : '';
+    const how = risky ? `<span class="how ${hand?'bad':'good'}">${hand?HAND_NOTE[x.key]:MP_NOTE[x.key]}</span>` : '<span class="how plain">Correct either way</span>';
+    return `<tr class="${cls}"><td><b>${x.supplier}</b><div class="sm">${x.docType}</div><div class="mtag">${how}</div></td><td class="howcol">${how}</td><td class="num">${fmt(v)}</td></tr>`;
+  });
+  const baseVat = BASE.reduce((a,b)=>a+b.vat,0);
+  rows.push(`<tr><td><b>4 other bills</b><div class="sm">Utility and tax invoices</div><div class="mtag"><span class="how plain">Correct either way</span></div></td><td class="howcol"><span class="how plain">Correct either way</span></td><td class="num">${fmt(baseVat)}</td></tr>`);
+  $('cmpRows').innerHTML = rows.join('');
+  const diff = Math.round((H.inp - C.inp)*100)/100, pen = Math.round(diff*0.5*100)/100;
+  const n = SAMPLES.filter(x=>x.typedWrong!=null).length;
+  const v = $('verdict');
+  v.className = 'verdict ' + (hand?'bad':'good');
+  v.innerHTML = hand
+    ? `<div class="vi">!</div><div><b>VAT under-declared by ${fmt(diff)}</b><span>${n} of 9 bills were typed in wrong. Every digit was correct; the meaning wasn't. If MRA finds it, the ${fmt(diff)} is still owed, plus a penalty of up to ${fmt(pen)}.</span><span class="src">Penalty: up to 50% of the under-declared VAT on assessment (VAT Act s37A), to be confirmed with MRA. Fictional demo figures.</span></div>`
+    : `<div class="vi">✓</div><div><b>Correct return: ${n} mistakes caught before filing</b><span>Mo Partner flagged them with a reason each, and a person confirmed every bill. The business declares ${fmt(C.owe)}, the right amount, and avoids a penalty risk of up to ${fmt(pen)}.</span><span class="src">Nothing was sent to MRA automatically. Fictional demo figures.</span></div>`;
+}
+document.addEventListener('click', e=>{ const b=e.target.closest('#seg button'); if(b){ cmpMode=b.dataset.m; renderCompare(); } });
 
 $('reset').onclick=()=>{ state=fresh(); $('fileNote').classList.add('hide'); go('intro'); toast('Demo reset'); };
 
