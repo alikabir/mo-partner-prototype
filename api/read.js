@@ -69,9 +69,9 @@ async function read(data, mediaType) {
     try { const r = await readWith(id, data, mediaType); MODEL = (google ? 'google:' : '') + id; return r; }
     catch (e) {
       last = e;
-      const m = String(e?.message) + ' ' + String(e?.statusCode || '');
+      const m = String(e?.name) + ' ' + String(e?.message) + ' ' + String(e?.statusCode || e?.lastError?.statusCode || '');
       // try the next model only when this one is missing, retired or over its free quota
-      if (!/not found|404|not supported|deprecated|429|quota|exhausted|rate/i.test(m)) throw e;
+      if (!/not found|404|not supported|deprecated|429|quota|exhausted|rate|high demand|overloaded|unavailable|503|500|retry/i.test(m)) throw e;
       console.warn('model', id, 'unavailable:', String(e?.message).slice(0, 160));
     }
   }
@@ -85,7 +85,8 @@ async function readWith(id, data, mediaType) {
     system: SYSTEM,
     output: Output.object({ schema }),
     maxOutputTokens: 2000,
-    abortSignal: AbortSignal.timeout(50_000),
+    maxRetries: 1,
+    abortSignal: AbortSignal.timeout(25_000),
     messages: [{
       role: 'user',
       content: [
