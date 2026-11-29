@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mo Partner · Prototype</title>
 <meta name="description" content="Mo Partner prototype: reads and checks supplier bills so Mauritian SMEs get their VAT right. Fictional demo data.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M19%2013h26v38l-4.3-3-4.4%203-4.3-3-4.3%203-4.4-3L19%2051z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M25%2022h14M25%2028h9%22%20stroke%3D%22%23C9CDD2%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M25.5%2037.5l4.5%204.5%209-10%22%20fill%3D%22none%22%20stroke%3D%22%23FFC72C%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23FFC72C%22/%3E%3Cpath%20d%3D%22M14%2044V27c0-4%203-7%207-7s7%203%207%207v17M28%2027c0-4%203-7%207-7s7%203%207%207v17%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2244%22%20r%3D%224%22%20fill%3D%22%23111%22/%3E%3C/svg%3E">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('mp-theme')}catch(e){}
 if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
@@ -250,7 +250,6 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
 :root[data-theme=dark] .theme .sun{display:block}
 :root[data-theme=dark] .theme .moon{display:none}
 .theme.spin svg{transform:rotate(-90deg)}
-:root[data-theme=dark] .logo{border-radius:9px;box-shadow:0 0 0 1px var(--line2)}
 :root[data-theme=dark] .paper{box-shadow:0 2px 14px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--strong);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;opacity:0;transition:.3s;z-index:20;max-width:92vw}
@@ -300,7 +299,7 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
 <div class="app">
   <aside class="side">
     <span class="nav-ind" id="navInd"></span>
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#111"/><path d="M19 13h26v38l-4.3-3-4.4 3-4.3-3-4.3 3-4.4-3L19 51z" fill="#fff"/><path d="M25 22h14M25 28h9" stroke="#C9CDD2" stroke-width="3" stroke-linecap="round"/><path d="M25.5 37.5l4.5 4.5 9-10" fill="none" stroke="#FFC72C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Mo Partner</span><button class="theme" id="themeBtn" aria-label="Switch to dark mode" title="Dark / light mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFC72C"/><path d="M14 44V27c0-4 3-7 7-7s7 3 7 7v17M28 27c0-4 3-7 7-7s7 3 7 7v17" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="44" r="4" fill="#111"/></svg><span>mo partner</span><button class="theme" id="themeBtn" aria-label="Switch to dark mode" title="Dark / light mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button></div>
     <button class="nav" data-go="intro"><span class="n">i</span>What it is</button>
     <button class="nav" data-go="bills"><span class="n">1</span>Supplier bills</button>
     <button class="nav" data-go="check" id="navCheck"><span class="n">2</span>Check a bill</button>
