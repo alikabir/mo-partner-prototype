@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mo Partner · Prototype</title>
+<meta name="description" content="Mo Partner prototype: reads and checks supplier bills so Mauritian SMEs get their VAT right. Fictional demo data.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111'/><text x='32' y='44' font-family='Arial' font-weight='700' font-size='34' text-anchor='middle' fill='%23FFC72C'>M</text></svg>">
+<style>
+:root{
+  --ink:#111;--muted:#5b6168;--line:#e6e8eb;--bg:#f6f7f8;--card:#fff;
+  --yellow:#FFC72C;--yellow-bg:#FFF6DA;--orange:#B85A0B;--orange-bg:#FCEFD9;
+  --green:#1F7A5C;--green-bg:#E6F3EE;--blue-bg:#EAF0F7;--red:#B42318;--red-bg:#FDECEA;
+  --r:14px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:230px;flex:none;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin:0 6px 18px}
+.logo{width:30px;height:30px;border-radius:8px;background:#111;color:var(--yellow);display:grid;place-items:center;font-weight:800}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:0;background:none;text-align:left;color:var(--ink);font-size:14.5px}
+.nav:hover{background:var(--bg)}
+.nav.on{background:#111;color:#fff}
+.nav .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--line);color:var(--ink)}
+.nav.on .n{background:var(--yellow);color:#111}
+.side .ctl{margin-top:auto;background:var(--bg);border-radius:12px;padding:12px;font-size:12.5px;color:var(--muted)}
+.side .ctl b{color:var(--ink)}
+.reset{margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px}
+/* main */
+main{flex:1;min-width:0;padding:26px 32px 60px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:26px;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.demo{background:var(--yellow-bg);border:1px solid var(--yellow);color:#6b4e00}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.grid2>*{min-width:0}
+.paper{width:100%}
+.label{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+/* intro */
+.hero{background:#111;color:#fff;border-radius:20px;padding:40px;position:relative;overflow:hidden}
+.hero h2{font-size:40px;line-height:1.1;margin:10px 0 12px;letter-spacing:-.02em}
+.hero p{color:#cfd5da;font-size:17px;max-width:620px;margin:0}
+.hero .y{color:var(--yellow)}
+.hero .go{margin-top:26px;background:var(--yellow);color:#111;border:0;border-radius:12px;padding:13px 20px;font-weight:700;font-size:16px}
+.hero .rings{position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.03),0 0 0 70px rgba(255,255,255,.03),0 0 0 110px rgba(255,255,255,.03)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.step{padding:16px}
+.step .num{width:28px;height:28px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.step b{display:block;margin-bottom:4px}
+.step span{color:var(--muted);font-size:13.5px}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.why .card{padding:18px}
+.why h3{margin:6px 0 6px;font-size:17px}
+.why p{margin:0;color:var(--muted);font-size:14px}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:10px;color:var(--ink)}
+/* bills */
+.drop{border:2px dashed #cfd4da;border-radius:14px;padding:22px;text-align:center;background:#fcfcfd;transition:.15s}
+.drop.over{border-color:var(--ink);background:var(--yellow-bg)}
+.drop .ic{width:42px;height:42px;border-radius:12px;background:#111;color:#fff;display:grid;place-items:center;margin:0 auto 10px;font-size:20px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px}
+.btn.dark{background:#111;color:#fff;border-color:#111}
+.btn.yel{background:var(--yellow);border-color:var(--yellow);color:#111}
+.btn.ghost{background:none}
+.btn:disabled{opacity:.45;cursor:default}
+.samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+.sample{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left}
+.sample:hover{border-color:#111}
+.sample.used{opacity:.45;pointer-events:none}
+.sample .t{font-weight:700;font-size:13.5px}
+.sample .d{color:var(--muted);font-size:12.5px;margin-top:2px}
+.sample .k{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--bg)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.note.warn{background:var(--orange-bg);color:#7a3c06;border-radius:10px;padding:10px 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sm{font-size:12px;color:var(--muted)}
+.st{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.st.ok{background:var(--green-bg);color:var(--green)}
+.st.rev{background:var(--orange-bg);color:var(--orange)}
+.tbl-wrap{overflow-x:auto}
+.sidecard h3{margin:0 0 10px;font-size:15px}
+.sidecard ol{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.sidecard li{margin-bottom:6px}
+.dark-card{background:#111;color:#fff;border-color:#111}
+.dark-card .sidecard ol{color:#cfd5da}
+/* check */
+.doc-wrap{background:#e9ebee;border-radius:12px;padding:22px;position:relative;overflow:hidden;min-height:420px}
+.paper{background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:22px 24px;font-family:Georgia,"Times New Roman",serif;font-size:12.5px;color:#222;transform:rotate(-1deg);max-width:440px;margin:0 auto;position:relative}
+.paper .co{font-weight:700;font-size:15px;letter-spacing:.02em}
+.paper .meta{color:#444;font-size:11.5px;line-height:1.5;margin-top:4px}
+.paper table{font-size:11.5px;margin-top:12px}
+.paper td,.paper th{padding:4px 2px;border-bottom:1px dotted #bbb;font-family:Georgia,serif;text-transform:none;letter-spacing:0;color:#222;font-weight:normal}
+.paper th{font-weight:700}
+.paper .tot td{border-bottom:0;font-weight:700}
+.paper.has-stamp .co,.paper.has-stamp .meta:first-of-type{padding-right:118px}
+.stamp{position:absolute;right:18px;top:18px;border:2px solid #c0392b;color:#c0392b;font-weight:700;padding:4px 8px;transform:rotate(6deg);font-family:Arial,sans-serif;font-size:12px;letter-spacing:.06em}
+.paper.hand{font-family:"Comic Sans MS","Bradley Hand","Segoe Print",cursive}
+.paper.thermal{font-family:ui-monospace,Menlo,Consolas,monospace;max-width:300px;font-size:11.5px}
+.scan{position:absolute;left:0;right:0;height:70px;top:-80px;background:linear-gradient(180deg,rgba(255,199,44,0),rgba(255,199,44,.35),rgba(255,199,44,0));pointer-events:none}
+.scanning .scan{animation:scan 1.5s ease-in-out 1}
+@keyframes scan{0%{top:-80px}100%{top:100%}}
+.hl{background:rgba(255,199,44,.45);border-radius:2px}
+.status-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px;min-height:20px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.flag{border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(6px);transition:.35s}
+.flag.in{opacity:1;transform:none}
+.flag .fi{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px}
+.flag b{display:block;font-size:14px}
+.flag span{font-size:13px}
+.flag.warn{background:var(--orange-bg)}.flag.warn .fi{background:var(--orange);color:#fff}
+.flag.info{background:var(--blue-bg)}.flag.info .fi{background:#2b4c74;color:#fff}
+.flag.ok{background:var(--green-bg)}.flag.ok .fi{background:var(--green);color:#fff}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{border:1px solid var(--line);border-radius:10px;padding:8px 10px;opacity:0;transition:.3s;background:#fff}
+.f.in{opacity:1}
+.f.unsure{background:var(--yellow-bg);border-color:var(--yellow)}
+.f .l{font-size:11px;color:var(--muted);font-weight:600}
+.f .v{font-weight:600;font-size:14px;outline:none;border-radius:4px}
+.f .v[contenteditable=true]{background:var(--bg);padding:0 4px}
+.f .s{font-size:11.5px;color:var(--muted)}
+.f.unsure .s{color:#7a5600;font-weight:600}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#111;color:#fff;border-radius:12px;margin-top:12px;opacity:0;transition:.3s}
+.totals.in{opacity:1}
+.totals div{padding:12px 14px}
+.totals .l{font-size:11px;color:#aab3bb}
+.totals .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.confirmed{background:var(--green-bg);border:1px solid #b9dccd;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.confirmed b{color:var(--green)}
+.compare{margin-top:12px;border:1px dashed #d9a35c;border-radius:12px;padding:12px 14px;font-size:13.5px;background:#fffaf3;display:none}
+.compare.show{display:block}
+.compare table td{padding:6px 4px;border-bottom:1px solid #f0e2cf}
+.typebar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px}
+.chip.cn{background:var(--orange-bg);color:var(--orange)}
+.chip.inv{background:var(--green-bg);color:var(--green)}
+.chip.nv{background:var(--red-bg);color:var(--red)}
+.chip.fx{background:var(--blue-bg);color:#2b4c74}
+/* vat */
+.eqrow{display:grid;grid-template-columns:1fr auto 1fr auto 1.2fr;align-items:center;gap:12px;background:#111;color:#fff;border-radius:16px;padding:20px 22px}
+.eqrow .l{font-size:12px;color:#aab3bb}
+.eqrow .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.eqrow .op{font-size:26px;color:#6f7880}
+.eqrow .owe{background:#fff;color:#111;border-radius:12px;padding:12px 14px}
+.eqrow .owe .l{color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal .h{font-size:11px;color:var(--muted);font-weight:700;text-align:center;padding:4px 0}
+.cal .d{min-height:54px;border-radius:8px;background:var(--bg);padding:5px 6px;font-size:12px;position:relative}
+.cal .d.x{background:transparent}
+.cal .d.due{background:#111;color:#fff}
+.cal .d.due small{color:var(--yellow);font-weight:700}
+.cal .d.pay{background:var(--blue-bg)}
+.cal small{display:block;font-size:10.5px;line-height:1.2;margin-top:3px}
+.gap .big{font-size:28px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--orange)}
+.later{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:var(--muted)}
+.later b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;opacity:0;transition:.3s;z-index:20;max-width:92vw}
+.toast.in{opacity:1;transform:translateX(-50%)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+.hide{display:none!important}
+/* responsive */
+@media (max-width:980px){
+  .grid2{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .eqrow{grid-template-columns:1fr;text-align:left}
+  .eqrow .op{display:none}
+}
+@media (max-width:760px){
+  .app{display:block}
+  .side{position:sticky;top:0;z-index:10;width:auto;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{margin:0 8px 0 2px;font-size:15px}
+  .brand span{display:none}
+  .nav{padding:8px 10px;white-space:nowrap;font-size:13.5px}
+  .nav .n{display:none}
+  .side .ctl{display:none}
+  main{padding:18px 14px 50px}
+  h1{font-size:22px}
+  .hero{padding:26px}
+  .hero h2{font-size:30px}
+  .steps,.why{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .totals .v{font-size:13px;white-space:normal}
+  .totals div{padding:10px 10px}
+  .doc-wrap{min-height:0;padding:14px}
+  .paper.has-stamp .co,.paper.has-stamp .meta:first-of-type{padding-right:0;margin-top:30px}
+  .top{flex-direction:column}
+  .cal .d{min-height:44px;font-size:11px}
+  .cal small{font-size:9.5px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">M</div><span>Mo Partner</span></div>
+    <button class="nav" data-go="intro"><span class="n">i</span>What it is</button>
+    <button class="nav" data-go="bills"><span class="n">1</span>Supplier bills</button>
+    <button class="nav" data-go="check" id="navCheck"><span class="n">2</span>Check a bill</button>
+    <button class="nav" data-go="vat"><span class="n">3</span>VAT calendar</button>
+    <div class="ctl"><b>You stay in control.</b> A person confirms every bill. Nothing is sent to MRA automatically.<br><button class="reset" id="reset">Reset demo</button></div>
+  </aside>
+
+  <main>
+    <!-- INTRO -->
+    <section id="v-intro">
+      <div class="hero">
+        <div class="rings"></div>
+        <span class="pill demo">Prototype · fictional demo data</span>
+        <h2>Get your VAT right,<br><span class="y">and see tax day coming.</span></h2>
+        <p>Mo Partner reads the supplier bills a business pays, catches the VAT mistakes hidden in them, and shows how much VAT you'll owe MRA, and when.</p>
+        <button class="go" data-go="bills">Start the demo →</button>
+      </div>
+      <div class="steps">
+        <div class="card step"><div class="num">1</div><b>Upload a bill</b><span>A photo, scan or PDF of any supplier bill: paper, WhatsApp, email.</span></div>
+        <div class="card step"><div class="num">2</div><b>It reads and checks it</b><span>AI reads the fields and works out what the document is: invoice, credit note, foreign, non-VAT.</span></div>
+        <div class="card step"><div class="num">3</div><b>A person confirms</b><span>Every flag explains why. Nothing counts until someone approves it.</span></div>
+        <div class="card step"><div class="num">4</div><b>See what you'll owe</b><span>VAT owed, the due date, and which unpaid customer invoices stand in the way.</span></div>
+      </div>
+      <div class="why">
+        <div class="card"><span class="label">Problem 1</span><h3>A bill typed right can still be wrong</h3><p>A credit note (a refund from a supplier) must <b>reduce</b> the VAT you claim. Typed in like a normal invoice, it <b>increases</b> it. Every digit correct, the meaning wrong, and the VAT return is off.</p><div class="eq">VAT owed = VAT on sales − VAT on supplier bills</div></div>
+        <div class="card"><span class="label">Problem 2</span><h3>VAT is due before you're paid</h3><p>VAT is triggered by the invoice or the payment, whichever comes first. Sell on credit, and you can owe MRA VAT on money your customer hasn't paid you yet.</p><div class="eq">Built for VAT-registered SMEs turning over Rs 10–30m</div></div>
+      </div>
+      <div class="foot">Git Happens · NPCC National AI Startups Lab 2026 · Prototype with fictional data. Not connected to MRA.</div>
+    </section>
+
+    <!-- BILLS -->
+    <section id="v-bills" class="hide">
+      <div class="top">
+        <div><h1>Supplier bills</h1><div class="sub">November 2026 · <span id="billCount"></span></div></div>
+        <span class="pill demo">Demo data: all names fictional</span>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="card pad">
+            <div class="drop" id="drop">
+              <div class="ic">⇪</div>
+              <b>Drop photos or PDFs of supplier bills</b>
+              <div class="sm" style="margin:4px 0 12px">Phone photos, scans or emailed PDFs. Mo Partner reads each one and fills in the fields for you to check.</div>
+              <label class="btn dark">Choose files<input type="file" id="file" accept="image/*,.pdf" hidden></label>
+            </div>
+            <div class="note warn hide" id="fileNote"></div>
+            <div style="margin-top:16px" class="label">Or try a sample bill</div>
+            <div class="samples" id="samples"></div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <div class="pad" style="padding-bottom:0"><b>This period</b></div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>Supplier</th><th>Detected as</th><th class="num">Input VAT</th><th>Status</th><th></th></tr></thead>
+              <tbody id="billRows"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div>
+          <div class="card pad sidecard dark-card">
+            <h3>What Mo Partner checks</h3>
+            <ol>
+              <li>What kind of document it is: tax invoice, credit note, receipt, utility or foreign bill.</li>
+              <li>Whether the supplier charges VAT, and whether the BRN and VAT number look right.</li>
+              <li>Whether the amounts add up: excluding VAT + VAT = total.</li>
+              <li>Anything it isn't sure about is highlighted for you to check.</li>
+            </ol>
+          </div>
+          <div class="card pad" style="margin-top:18px">
+            <div class="label">Input VAT this period</div>
+            <div style="font-size:26px;font-weight:800;margin-top:4px" id="sideInput"></div>
+            <div class="sm">Confirmed bills only</div>
+            <button class="btn yel" style="margin-top:12px;width:100%" data-go="vat">See VAT owed →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK -->
+    <section id="v-check" class="hide">
+      <div class="top">
+        <div><h1>Check this bill</h1><div class="sub" id="checkSub"></div></div>
+        <span class="pill demo">Demo data: all names fictional</span>
+      </div>
+      <div id="checkEmpty" class="card pad">
+        <b>No bill selected.</b> <span class="sub">Pick a sample bill on the Supplier bills screen.</span>
+        <div style="margin-top:12px"><button class="btn dark" data-go="bills">Go to supplier bills</button></div>
+      </div>
+      <div class="grid2" id="checkBody">
+        <div class="card pad">
+          <div class="label" style="margin-bottom:10px">Uploaded document</div>
+          <div class="doc-wrap" id="docWrap"><div class="scan"></div><div id="paper"></div></div>
+          <div class="sm" style="margin-top:8px">Highlights show where each field was read from.</div>
+        </div>
+        <div>
+          <div class="confirmed hide" id="confirmedBox"></div>
+          <div class="card pad">
+            <div class="status-line" id="statusLine"></div>
+            <div class="typebar" id="typeBar"></div>
+            <div id="flags"></div>
+            <div class="label" style="margin:14px 0 8px">What Mo Partner read</div>
+            <div class="fields" id="fields"></div>
+            <div class="totals" id="totals"></div>
+            <div class="compare" id="compare"></div>
+            <div class="actions" id="actions"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VAT -->
+    <section id="v-vat" class="hide">
+      <div class="top">
+        <div><h1>VAT calendar</h1><div class="sub">November 2026 return · due date <b>20 Dec 2026</b> (demo setting)</div></div>
+        <span class="pill demo">Demo data: all names fictional</span>
+      </div>
+      <div class="eqrow">
+        <div><div class="l">Output VAT (sales)</div><div class="v" id="vOut"></div></div>
+        <div class="op">−</div>
+        <div><div class="l">Input VAT (confirmed bills)</div><div class="v" id="vIn"></div></div>
+        <div class="op">=</div>
+        <div class="owe"><div class="l">VAT owed by 20 Dec</div><div class="v" id="vOwe"></div></div>
+      </div>
+      <div class="note" id="pendingNote"></div>
+      <div class="grid2" style="margin-top:18px">
+        <div class="card pad">
+          <b>December 2026</b>
+          <div class="cal" id="cal"></div>
+          <div class="sm" style="margin-top:8px"><span style="display:inline-block;width:10px;height:10px;background:#111;border-radius:3px"></span> VAT due &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--blue-bg);border-radius:3px"></span> Customer payment expected</div>
+        </div>
+        <div class="card pad gap">
+          <div class="label">The cash gap</div>
+          <div class="big" id="gapBig"></div>
+          <div class="sm" id="gapText"></div>
+          <div class="bar"><i id="gapBar"></i></div>
+          <div class="sm" id="gapPct"></div>
+          <div class="later"><b>Coming later (not in this prototype):</b> predicting which customers will pay late, using your own payment history.</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="pad" style="padding-bottom:0"><b>Unpaid customer invoices in the November return</b><div class="sm">You already owe the VAT on these, even though the customer hasn't paid yet.</div></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Customer</th><th>Payment expected</th><th class="num">Invoice total</th><th class="num">VAT on invoice</th><th></th></tr></thead>
+          <tbody id="unpaidRows"></tbody>
+        </table></div>
+      </div>
+      <div class="foot">The arithmetic and the deadline are simple rules, so every figure can be checked. AI is used only to read and classify bills.</div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const OUTPUT_VAT = 96450.00;
+const fmt = n => (n<0?'−':'') + 'Rs ' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const BASE = [
+  {id:'b1', supplier:'Ilot Power & Water Co', ref:'Utility · UT-77812', type:'Utility bill', vat:2286.75},
+  {id:'b2', supplier:'Lantana Office Supplies Ltd', ref:'Tax invoice · LOS-24871', type:'Tax invoice', vat:1912.50},
+  {id:'b3', supplier:'Port Louis Logistics Ltd', ref:'Tax invoice · PLL-5530', type:'Tax invoice', vat:4350.00},
+  {id:'b4', supplier:'Rose-Hill Hardware Wholesale', ref:'Tax invoice · RHW-10422', type:'Tax invoice', vat:9268.40},
+];
+
+const SAMPLES = [
+ {id:'s1', key:'cn', title:'Lantana Office Supplies', desc:'Credit note for returned goods', tag:'Credit note',
+  supplier:'Lantana Office Supplies Ltd', docType:'Credit note', chip:'cn',
+  excl:-2450.00, vat:-367.50, total:-2817.50, typedWrong:367.50,
+  fields:[
+   ['Document type','Credit note','Detected from the title'],
+   ['Credit note number','LOS-CN-0312','Read from the top right'],
+   ['Supplier','Lantana Office Supplies Ltd','Matched to a known supplier'],
+   ['Refers to invoice','LOS-24871','Matched to a bill you confirmed'],
+   ['Supplier BRN','C09000112','Format OK'],
+   ['Supplier VAT number','99000112','Format OK'],
+   ['Date','12/11/2026','Read as 12 November: please check',true],
+   ['Currency','MUR','Local bill'],
+  ],
+  flags:[
+   ['warn','This is a credit note: amounts reversed','Why: the document is titled "Credit Note" and refers to invoice LOS-24871. A credit note reduces the VAT you can claim, so Mo Partner has recorded the amounts as negative.'],
+   ['info','1 field to check','The date could be 12 November or 11 December. It is highlighted for you.'],
+  ],
+  paper:`<div class="stamp">CREDIT NOTE</div>
+   <div class="co">LANTANA OFFICE SUPPLIES LTD</div>
+   <div class="meta">BRN C09000112 · VAT 99000112<br>Royal Road, Port Louis (fictional)</div>
+   <div class="meta" style="margin-top:10px">No. <span class="hl">LOS-CN-0312</span> · Date <span class="hl">12/11/2026</span><br>To: Git Happens Trading Ltd, Rose-Hill<br><b>Ref: Invoice <span class="hl">LOS-24871</span></b></div>
+   <table><tr><th style="text-align:left">Description</th><th style="text-align:right">Amount</th></tr>
+   <tr><td>Returned: 5 × toner cartridges (damaged)</td><td style="text-align:right">2,450.00</td></tr>
+   <tr><td>VAT 15%</td><td style="text-align:right">367.50</td></tr>
+   <tr class="tot"><td>Total credited</td><td style="text-align:right">Rs 2,817.50</td></tr></table>`},
+ {id:'s2', key:'nv', title:'Ti Marché Fruits & Légumes', desc:'Handwritten receipt, market stall', tag:'Not VAT-registered',
+  supplier:'Ti Marché Fruits & Légumes', docType:'Receipt (no VAT)', chip:'nv',
+  excl:1850.00, vat:0, total:1850.00, typedWrong:241.30,
+  fields:[
+   ['Document type','Receipt','No "Tax invoice" title'],
+   ['Receipt number','223','Handwritten'],
+   ['Supplier','Ti Marché Fruits & Légumes','New supplier'],
+   ['Supplier VAT number','Not found','No VAT number on the receipt',true],
+   ['Date','14/11/2026','Read as 14 November'],
+   ['Currency','MUR','Local bill'],
+  ],
+  flags:[
+   ['warn','No VAT to claim on this bill','Why: the receipt shows no VAT number and no VAT amount, so the supplier is probably not VAT-registered. Mo Partner records input VAT as Rs 0.00.'],
+   ['info','Handwritten receipt','Read with lower confidence. Check the total against the paper.'],
+  ],
+  paper:`<div class="co" style="font-size:16px">Ti Marché</div>
+   <div class="meta">Fruits & Légumes · Marché de Rose-Hill (fictional)</div>
+   <div class="meta" style="margin-top:10px">Reçu no. <span class="hl">223</span> &nbsp; <span class="hl">14/11/26</span></div>
+   <table><tr><td>Pommes d'amour 10 kg</td><td style="text-align:right">650</td></tr>
+   <tr><td>Bred songe, giraumon</td><td style="text-align:right">720</td></tr>
+   <tr><td>Citron, piments</td><td style="text-align:right">480</td></tr>
+   <tr class="tot"><td>Total</td><td style="text-align:right">Rs <span class="hl">1850</span></td></tr></table>
+   <div class="meta" style="margin-top:8px">Merci!</div>`, paperClass:'hand'},
+ {id:'s3', key:'fx', title:'Atlantis Components GmbH', desc:'Foreign invoice in euros', tag:'Foreign (EUR)',
+  supplier:'Atlantis Components GmbH', docType:'Foreign invoice', chip:'fx',
+  excl:21420.00, vat:0, total:21420.00, typedWrong:3213.00,
+  fields:[
+   ['Document type','Foreign invoice','Supplier address in Germany'],
+   ['Invoice number','AC-90021','Read from the header'],
+   ['Supplier','Atlantis Components GmbH','New supplier'],
+   ['Currency','EUR 420.00','Converted at 51.00 (demo rate)',true],
+   ['Mauritian VAT number','None','Foreign supplier'],
+   ['Date','09/11/2026','Read as 9 November'],
+  ],
+  flags:[
+   ['warn','Foreign bill: no Mauritian VAT on it','Why: the supplier is in Germany and charges no Mauritian VAT, so there is no input VAT to claim on this bill. Check with your accountant how to record the import.'],
+   ['info','Converted from euros','EUR 420.00 shown in rupees at a demo exchange rate. Check the rate you were actually charged.'],
+  ],
+  paper:`<div class="co">ATLANTIS COMPONENTS GmbH</div>
+   <div class="meta">Hafenstraße 12, Hamburg, Germany (fictional)<br>USt-IdNr. DE000000000</div>
+   <div class="meta" style="margin-top:10px">INVOICE <span class="hl">AC-90021</span> · <span class="hl">2026-11-09</span><br>Bill to: Git Happens Trading Ltd, Mauritius</div>
+   <table><tr><th style="text-align:left">Item</th><th style="text-align:right">EUR</th></tr>
+   <tr><td>Sensor modules × 30</td><td style="text-align:right">360.00</td></tr>
+   <tr><td>Shipping</td><td style="text-align:right">60.00</td></tr>
+   <tr class="tot"><td>Total due</td><td style="text-align:right"><span class="hl">EUR 420.00</span></td></tr></table>
+   <div class="meta" style="margin-top:6px">Export outside the EU: no German VAT charged.</div>`},
+ {id:'s4', key:'ok', title:'Tamarin Tech Services', desc:'Standard tax invoice', tag:'Tax invoice',
+  supplier:'Tamarin Tech Services Ltd', docType:'Tax invoice', chip:'inv',
+  excl:51183.33, vat:7677.50, total:58860.83, typedWrong:null,
+  fields:[
+   ['Document type','Tax invoice','Detected from the title'],
+   ['Invoice number','TTS-1167','Read from the header'],
+   ['Supplier','Tamarin Tech Services Ltd','Matched to a known supplier'],
+   ['Supplier BRN','C11000457','Format OK'],
+   ['Supplier VAT number','27000457','Format OK'],
+   ['Date','16/11/2026','Read as 16 November'],
+  ],
+  flags:[
+   ['ok','No issues found','It is a standard tax invoice from a VAT-registered supplier, and the amounts add up: 51,183.33 + 7,677.50 = 58,860.83.'],
+  ],
+  paper:`<div class="co">TAMARIN TECH SERVICES LTD</div>
+   <div class="meta">BRN C11000457 · VAT 27000457<br>Ebène Cybercity (fictional)</div>
+   <div class="meta" style="margin-top:10px"><b>TAX INVOICE</b> <span class="hl">TTS-1167</span> · <span class="hl">16/11/2026</span><br>To: Git Happens Trading Ltd</div>
+   <table><tr><th style="text-align:left">Description</th><th style="text-align:right">Rs</th></tr>
+   <tr><td>Network maintenance, November</td><td style="text-align:right">38,500.00</td></tr>
+   <tr><td>Laptop repair × 3</td><td style="text-align:right">12,683.33</td></tr>
+   <tr><td>VAT 15%</td><td style="text-align:right">7,677.50</td></tr>
+   <tr class="tot"><td>Total</td><td style="text-align:right">Rs 58,860.83</td></tr></table>`},
+ {id:'s5', key:'fr', title:'Imprimerie Vallée de Moka', desc:'Invoice in French (facture)', tag:'French',
+  supplier:'Imprimerie Vallée de Moka Ltée', docType:'Tax invoice (French)', chip:'inv',
+  excl:22200.00, vat:3330.00, total:25530.00, typedWrong:null,
+  fields:[
+   ['Document type','Tax invoice','"Facture" = invoice'],
+   ['Invoice number','F-2026-0451','Read from the header'],
+   ['Supplier','Imprimerie Vallée de Moka Ltée','New supplier'],
+   ['Supplier BRN','C15000980','Format OK'],
+   ['Supplier VAT number','27000980','Format OK'],
+   ['Date','18/11/2026','Read as 18 November'],
+  ],
+  flags:[
+   ['info','Read in French','HT = excluding VAT, TVA = VAT, TTC = total. The VAT is 15% and the amounts add up.'],
+   ['ok','No issues found','Standard tax invoice from a VAT-registered supplier.'],
+  ],
+  paper:`<div class="co">IMPRIMERIE VALLÉE DE MOKA LTÉE</div>
+   <div class="meta">BRN C15000980 · TVA 27000980<br>Moka (fictionnel)</div>
+   <div class="meta" style="margin-top:10px"><b>FACTURE</b> <span class="hl">F-2026-0451</span> · <span class="hl">18/11/2026</span><br>Client : Git Happens Trading Ltd</div>
+   <table><tr><th style="text-align:left">Désignation</th><th style="text-align:right">Montant</th></tr>
+   <tr><td>Flyers A5 × 5 000</td><td style="text-align:right">14 200,00</td></tr>
+   <tr><td>Cartes de visite × 2 000</td><td style="text-align:right">8 000,00</td></tr>
+   <tr><td>Total HT</td><td style="text-align:right">22 200,00</td></tr>
+   <tr><td>TVA 15 %</td><td style="text-align:right">3 330,00</td></tr>
+   <tr class="tot"><td>Total TTC</td><td style="text-align:right">Rs 25 530,00</td></tr></table>`},
+];
+
+const UNPAID = [
+  {c:'Bel Ombre Bistro Ltd', s:'Bel Ombre', due:'28 Dec 2026', day:28, total:92000, vat:12000},
+  {c:'Coin de Mire Hotels', s:'Coin de Mire', due:'31 Dec 2026', day:31, total:74750, vat:9750},
+  {c:'Pamplemousses Pharmacy Co', due:'5 Jan 2027', day:null, total:86250, vat:11250},
+  {c:'Rivière Noire Auto Ltée', due:'15 Jan 2027', day:null, total:60950, vat:7950},
+];
+
+let state;
+function fresh(){ return {uploaded:[], status:{}, current:null}; }
+state = fresh();
+
+const $ = id => document.getElementById(id);
+const sample = id => SAMPLES.find(s=>s.id===id);
+
+function inputVAT(){
+  let t = BASE.reduce((a,b)=>a+b.vat,0);
+  state.uploaded.forEach(id=>{ if(state.status[id]==='ok') t += sample(id).vat; });
+  return Math.round(t*100)/100;
+}
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('in'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('in'),2600); }
+
+/* routing */
+function go(view, id){
+  if(view==='check' && id) state.current = id;
+  ['intro','bills','check','vat'].forEach(v=>$('v-'+v).classList.toggle('hide', v!==view));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.go===view));
+  if(view==='bills') renderBills();
+  if(view==='check') renderCheck(id ? true : false);
+  if(view==='vat') renderVat();
+  const h = view==='check' && state.current ? '#check/'+state.current : '#'+view;
+  if(location.hash!==h) history.replaceState(null,'',h);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-go]'); if(g){ go(g.dataset.go); }
+});
+
+/* bills */
+function renderBills(){
+  const s=$('samples'); s.innerHTML='';
+  SAMPLES.forEach(x=>{
+    const b=document.createElement('button');
+    b.className='sample'+(state.uploaded.includes(x.id)?' used':'');
+    b.innerHTML=`<div class="t">${x.title}</div><div class="d">${x.desc}</div><span class="k">${x.tag}</span>`;
+    b.onclick=()=>upload(x.id);
+    s.appendChild(b);
+  });
+  const rows=[];
+  state.uploaded.slice().reverse().forEach(id=>{
+    const x=sample(id), ok=state.status[id]==='ok';
+    rows.push(`<tr><td><b>${x.supplier}</b><div class="sm">${x.fields[1][1]}</div></td><td>${x.docType}</td><td class="num">${ok?fmt(x.vat):'<span class="sm">pending</span>'}</td><td><span class="st ${ok?'ok':'rev'}">${ok?'Confirmed':'Needs review'}</span></td><td class="num"><button class="btn ${ok?'ghost':'dark'}" onclick="go('check','${id}')">${ok?'Open':'Review'}</button></td></tr>`);
+  });
+  BASE.forEach(b=>rows.push(`<tr><td><b>${b.supplier}</b><div class="sm">${b.ref.split(' · ')[1]}</div></td><td>${b.type}</td><td class="num">${fmt(b.vat)}</td><td><span class="st ok">Confirmed</span></td><td></td></tr>`));
+  $('billRows').innerHTML=rows.join('');
+  const pending=state.uploaded.filter(id=>state.status[id]!=='ok').length;
+  $('billCount').textContent=`${BASE.length+state.uploaded.length} bills · ${pending} to check`;
+  $('sideInput').textContent=fmt(inputVAT());
+}
+function upload(id){
+  if(!state.uploaded.includes(id)){ state.uploaded.push(id); state.status[id]='new'; }
+  go('check', id);
+}
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>fileChosen(e.dataTransfer.files[0]));
+$('file').addEventListener('change',e=>fileChosen(e.target.files[0]));
+function fileChosen(f){
+  if(!f) return;
+  const n=$('fileNote'); n.classList.remove('hide');
+  n.innerHTML=`<b>${f.name.replace(/[<>&]/g,'')}</b> was not uploaded. This prototype doesn't read your own files yet, and nothing leaves your device. Try one of the sample bills below to see how it works.`;
+  $('file').value='';
+}
+
+/* check */
+let timers=[];
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+function renderCheck(animate){
+  clearTimers();
+  const id=state.current, x=id&&sample(id);
+  $('checkEmpty').classList.toggle('hide', !!x);
+  $('checkBody').classList.toggle('hide', !x);
+  if(!x) return;
+  const done = state.status[id]==='ok';
+  const fresh = animate && state.status[id]==='new';
+  $('checkSub').textContent=`Supplier bills / ${x.fields[1][1]}`;
+  $('paper').className='paper '+(x.paperClass||'')+(x.key==='cn'?' has-stamp':'');
+  $('paper').innerHTML=x.paper;
+  // type bar
+  $('typeBar').innerHTML=`<span class="sm">Detected as</span><span class="chip ${x.chip}">${x.docType}</span>`;
+  // fields
+  $('fields').innerHTML=x.fields.map(f=>`<div class="f${f[3]?' unsure':''}"><div class="l">${f[0]}</div><div class="v">${f[1]}</div><div class="s">${f[2]}</div></div>`).join('');
+  $('flags').innerHTML=x.flags.map(f=>`<div class="flag ${f[0]}"><div class="fi">${f[0]==='warn'?'!':f[0]==='ok'?'✓':'i'}</div><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join('');
+  $('totals').innerHTML=`<div><div class="l">Excluding VAT</div><div class="v">${fmt(x.excl)}</div></div><div><div class="l">VAT</div><div class="v">${fmt(x.vat)}</div></div><div><div class="l">Total</div><div class="v">${fmt(x.total)}</div></div>`;
+  // compare
+  const cmp=$('compare'); cmp.classList.remove('show');
+  if(x.typedWrong!=null){
+    const diff = x.typedWrong - x.vat;
+    cmp.innerHTML=`<b>If it had been typed in by hand as a normal bill</b><table style="margin-top:6px">
+      <tr><td>Input VAT recorded by hand</td><td class="num">${fmt(x.typedWrong)}</td></tr>
+      <tr><td>Correct input VAT</td><td class="num">${fmt(x.vat)}</td></tr>
+      <tr><td><b>VAT return wrong by</b></td><td class="num"><b>${fmt(diff)}</b></td></tr></table>
+      <div class="sm" style="margin-top:6px">${x.key==='cn'?'Every digit typed correctly; the meaning was wrong. The business would underpay MRA.':x.key==='nv'?'Claiming 15% "VAT" from a supplier that charged none overstates input VAT.':'Treating a foreign bill as a local one with VAT overstates input VAT.'}</div>`;
+  }
+  // actions
+  renderActions(done);
+  // confirmed box
+  const cb=$('confirmedBox');
+  if(done){
+    cb.classList.remove('hide');
+    const verb = x.vat<0?`reduced by ${fmt(Math.abs(x.vat))}`: x.vat===0?'unchanged (no VAT to claim)':`increased by ${fmt(x.vat)}`;
+    cb.innerHTML=`<div><b>✓ Confirmed by you</b><div class="sm">Input VAT for November ${verb}. Saved to the audit trail. Nothing was sent to MRA.</div></div><button class="btn dark" data-go="vat">See VAT owed →</button>`;
+  } else cb.classList.add('hide');
+
+  const all=[...document.querySelectorAll('#fields .f, #flags .flag')];
+  if(fresh){
+    state.status[id]='review';
+    $('statusLine').innerHTML='<span class="dot"></span> Reading the document…';
+    const w=$('docWrap'); w.classList.remove('scanning'); void w.offsetWidth; w.classList.add('scanning');
+    $('typeBar').style.opacity=0; $('totals').classList.remove('in'); $('actions').style.opacity=0;
+    document.querySelectorAll('#fields .f').forEach((el,i)=>timers.push(setTimeout(()=>el.classList.add('in'),700+i*170)));
+    const tF=700+x.fields.length*170;
+    timers.push(setTimeout(()=>{ $('statusLine').innerHTML='<span class="dot"></span> Checking what it means…'; $('totals').classList.add('in'); },tF));
+    timers.push(setTimeout(()=>{ $('typeBar').style.opacity=1; $('typeBar').style.transition='.3s'; },tF+400));
+    document.querySelectorAll('#flags .flag').forEach((el,i)=>timers.push(setTimeout(()=>el.classList.add('in'),tF+700+i*350)));
+    timers.push(setTimeout(()=>{ $('statusLine').innerHTML='Read in 2.4 s · '+x.fields.filter(f=>f[3]).length+' field(s) to check'; $('actions').style.opacity=1; $('actions').style.transition='.3s'; if(x.typedWrong!=null) cmp.classList.add('show'); },tF+700+x.flags.length*350+200));
+  } else {
+    all.forEach(el=>el.classList.add('in')); $('totals').classList.add('in'); $('typeBar').style.opacity=1; $('actions').style.opacity=1;
+    $('statusLine').innerHTML= done?'Confirmed':'Read in 2.4 s · '+x.fields.filter(f=>f[3]).length+' field(s) to check';
+    if(x.typedWrong!=null) cmp.classList.add('show');
+  }
+}
+function renderActions(done){
+  const x=sample(state.current);
+  const label = x.key==='cn'?'Confirm credit note':'Confirm bill';
+  $('actions').innerHTML = done
+    ? `<button class="btn" onclick="undo()">Undo confirm</button><button class="btn" data-go="bills">Back to bills</button>`
+    : `<button class="btn dark" onclick="confirmBill()">${label}</button><button class="btn" id="editBtn" onclick="toggleEdit()">Edit fields</button><button class="btn ghost" data-go="bills">Later</button>`;
+}
+function toggleEdit(){
+  const vs=document.querySelectorAll('#fields .v'); const on=vs[0].getAttribute('contenteditable')!=='true';
+  vs.forEach(v=>v.setAttribute('contenteditable',on));
+  $('editBtn').textContent=on?'Done editing':'Edit fields';
+  if(on) toast('Click any field to correct it. Your corrections help Mo Partner read this supplier better next time.');
+}
+function confirmBill(){
+  state.status[state.current]='ok';
+  const x=sample(state.current);
+  toast(`Confirmed · input VAT ${x.vat<0?'reduced by '+fmt(Math.abs(x.vat)):x.vat===0?'unchanged':'up by '+fmt(x.vat)}`);
+  renderCheck(false);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function undo(){ state.status[state.current]='review'; renderCheck(false); }
+
+/* vat */
+function renderVat(){
+  const inp=inputVAT(), owe=Math.round((OUTPUT_VAT-inp)*100)/100;
+  $('vOut').textContent=fmt(OUTPUT_VAT); $('vIn').textContent=fmt(inp); $('vOwe').textContent=fmt(owe);
+  const pend=state.uploaded.filter(id=>state.status[id]!=='ok').length;
+  const left=SAMPLES.length-state.uploaded.length;
+  $('pendingNote').innerHTML = pend? `${pend} bill(s) still need checking. Only confirmed bills count. <a href="#" onclick="go('bills');return false">Review them →</a>` : (left? `Try the sample bills: each one you confirm updates this figure.` : 'All bills for November are confirmed.');
+  // calendar Dec 2026 starts Tuesday (1 Dec 2026)
+  const cal=$('cal'); let h='';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>h+=`<div class="h">${d}</div>`);
+  const first=new Date(2026,11,1).getDay(); const offset=(first+6)%7;
+  for(let i=0;i<offset;i++) h+='<div class="d x"></div>';
+  for(let d=1; d<=31; d++){
+    const pay=UNPAID.filter(u=>u.day===d);
+    if(d===20) h+=`<div class="d due">${d}<small>VAT due<br>${fmt(owe).replace('Rs ','Rs ')}</small></div>`;
+    else if(pay.length) h+=`<div class="d pay">${d}<small>${pay.map(p=>p.s).join(', ')} pays</small></div>`;
+    else h+=`<div class="d">${d}</div>`;
+  }
+  cal.innerHTML=h;
+  const unpaidVat=UNPAID.reduce((a,u)=>a+u.vat,0);
+  $('gapBig').textContent=fmt(unpaidVat);
+  $('gapText').textContent=`of the VAT you owe MRA on 20 Dec is on sales your customers haven't paid for yet.`;
+  const pct=Math.min(100,Math.round(unpaidVat/owe*100));
+  $('gapBar').style.width=pct+'%';
+  $('gapPct').textContent=`${pct}% of the VAT owed must come from cash you already have.`;
+  $('unpaidRows').innerHTML=UNPAID.map(u=>`<tr><td><b>${u.c}</b></td><td>${u.due}</td><td class="num">${fmt(u.total)}</td><td class="num">${fmt(u.vat)}</td><td><span class="st rev">After VAT due date</span></td></tr>`).join('');
+}
+
+$('reset').onclick=()=>{ state=fresh(); $('fileNote').classList.add('hide'); go('intro'); toast('Demo reset'); };
+
+/* boot */
+(function(){
+  const h=location.hash.replace('#','');
+  if(h.startsWith('check/')){ const id=h.split('/')[1]; if(sample(id)){ upload(id); return; } }
+  go(['bills','vat','check'].includes(h)?h:'intro');
+})();
+</script>
+</body>
+</html>
