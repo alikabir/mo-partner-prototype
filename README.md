@@ -19,11 +19,27 @@ Clickable prototype of **Mo Partner**, a tool that reads and checks supplier bil
 4. **VAT calendar**: output VAT minus confirmed input VAT gives the VAT owed and its due date, plus the cash gap from customer invoices not yet paid.
 5. **Same month, two ways**: on the VAT calendar, toggle between *Typed by hand* and *Checked by Mo Partner* to see the same month's return both ways, how much VAT the hand-typed version under-declares, and the penalty risk.
 
+## Real AI reading
+
+Upload a photo or PDF of a bill on the **Supplier bills** screen. The page resizes the photo, then `api/read.js` (a Vercel function) sends it to **Gemini 2.5 Flash** through **Vercel AI Gateway**, which returns the fields as structured data (supplier, BRN, VAT number, dates, amounts, document type, fields it wasn't sure about).
+
+Simple rules in the page then decide the VAT treatment, each with a reason:
+
+- credit note → amounts reversed (negative input VAT)
+- no VAT number and no VAT amount → no VAT to claim
+- foreign supplier or currency → no Mauritian VAT to claim
+- excluding VAT + VAT must equal the total; VAT should be 15%
+- BRN and VAT number format checks; unsure fields are highlighted
+
+**Use fictional or anonymised bills only.** The page asks for confirmation before each upload. Files aren't stored, and nothing is sent to MRA. Fictional sample photos are in `samples/` for testing.
+
 ## How it's built
 
-A single static `index.html` (HTML, CSS and vanilla JavaScript, no build step). Open it in a browser to run it locally.
+- `index.html`: the whole front end (HTML, CSS, vanilla JavaScript)
+- `api/read.js`: the bill-reading function (AI SDK + Vercel AI Gateway; authenticates automatically on Vercel)
+- `samples/`: fictional bill photos to try the upload with
 
-The bill reading in this prototype is scripted. In the real product, AI reads and classifies each bill, simple rules do the VAT arithmetic and deadlines, and a person confirms every bill before it counts.
+Five built-in sample bills still play instantly without an upload. AI only reads and classifies; the VAT arithmetic and deadlines are plain rules, and a person confirms every bill before it counts.
 
 ## Team
 

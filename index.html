@@ -252,6 +252,26 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
 .theme.spin svg{transform:rotate(-90deg)}
 :root[data-theme=dark] .paper{box-shadow:0 2px 14px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* real AI reading */
+.warnline{font-size:12.5px;color:var(--orange-ink);margin-top:12px;font-weight:600}
+.consent{margin-top:14px;border:1px solid var(--orange);background:var(--orange-bg2);border-radius:12px;padding:14px 16px;text-align:left}
+.consent .fn{font-weight:700;word-break:break-all}
+.consent p{margin:6px 0 0;font-size:13.5px}
+.consent label{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;margin:12px 0;cursor:pointer}
+.consent input{margin-top:3px;accent-color:#111}
+:root[data-theme=dark] .consent input{accent-color:var(--yellow)}
+.consent .row{display:flex;gap:8px;flex-wrap:wrap}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}
+.dl a{font-size:12.5px;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-decoration:none;background:var(--card);transition:border-color .2s}
+.dl a:hover{border-color:var(--line2)}
+.paper.photo{padding:0;background:transparent;box-shadow:none;transform:none;max-width:100%}
+.paper.photo img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:8px}
+.pdfcard{background:var(--card);border-radius:10px;padding:40px 20px;text-align:center;color:var(--muted);font-family:inherit}
+.pdfcard b{display:block;color:var(--ink);font-size:15px;margin-top:8px;word-break:break-all}
+.scan-loop .scan{animation:scan 1.6s ease-in-out infinite}
+.skel{height:56px;border-radius:10px;background:linear-gradient(90deg,var(--bg) 25%,var(--line) 50%,var(--bg) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.aibadge{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--act-bg);color:var(--act-ink)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--strong);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;opacity:0;transition:.3s;z-index:20;max-width:92vw}
 .toast.in{opacity:1;transform:translateX(-50%)}
 .foot{margin-top:28px;font-size:12px;color:var(--muted)}
@@ -341,12 +361,16 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
           <div class="card pad">
             <div class="drop" id="drop">
               <div class="ic">⇪</div>
-              <b>Drop photos or PDFs of supplier bills</b>
-              <div class="sm" style="margin:4px 0 12px">Phone photos, scans or emailed PDFs. Mo Partner reads each one and fills in the fields for you to check.</div>
-              <label class="btn dark">Choose files<input type="file" id="file" accept="image/*,.pdf" hidden></label>
+              <b>Upload a photo or PDF of a bill</b>
+              <div class="sm" style="margin:4px 0 12px">AI really reads it: supplier, VAT number, amounts and what kind of document it is. Then the checks run.</div>
+              <label class="btn dark">Choose a file<input type="file" id="file" accept="image/*,.pdf" hidden></label>
+              <div class="warnline">Use fictional or anonymised bills only.</div>
+              <div class="sm" style="margin-top:10px">No bill handy? Download a fictional one to try:</div>
+              <div class="dl"><a href="samples/credit-note.jpg" download>Credit note</a><a href="samples/market-receipt.jpg" download>Market receipt</a><a href="samples/euro-invoice.jpg" download>Euro invoice</a></div>
             </div>
             <div class="note warn hide" id="fileNote"></div>
-            <div style="margin-top:16px" class="label">Or try a sample bill</div>
+            <div class="consent hide" id="consent"></div>
+            <div style="margin-top:16px" class="label">Or try a sample bill (instant, no upload)</div>
             <div class="samples" id="samples"></div>
           </div>
           <div class="card" style="margin-top:18px">
@@ -391,7 +415,7 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
         <div class="card pad">
           <div class="label" style="margin-bottom:10px">Uploaded document</div>
           <div class="doc-wrap" id="docWrap"><div class="scan"></div><div id="paper"></div></div>
-          <div class="sm" style="margin-top:8px">Highlights show where each field was read from.</div>
+          <div class="sm" style="margin-top:8px" id="docCap">Highlights show where each field was read from.</div>
         </div>
         <div>
           <div class="confirmed hide" id="confirmedBox"></div>
@@ -612,7 +636,10 @@ function fresh(){ return {uploaded:[], status:{}, current:null}; }
 state = fresh();
 
 const $ = id => document.getElementById(id);
-const sample = id => SAMPLES.find(s=>s.id===id);
+const LIVE = []; let liveN = 0;
+const sample = id => SAMPLES.find(s=>s.id===id) || LIVE.find(s=>s.id===id);
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtC = (n,cur) => (!cur||cur==='MUR') ? fmt(n) : (n<0?'−':'')+cur+' '+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 function inputVAT(){
   let t = BASE.reduce((a,b)=>a+b.vat,0);
@@ -654,8 +681,9 @@ function renderBills(){
   });
   const rows=[];
   state.uploaded.slice().reverse().forEach(id=>{
-    const x=sample(id), ok=state.status[id]==='ok';
-    rows.push(`<tr><td><b>${x.supplier}</b><div class="sm">${x.fields[1][1]}</div></td><td>${x.docType}</td><td class="num">${ok?fmt(x.vat):'<span class="sm">pending</span>'}</td><td><span class="st ${ok?'ok':'rev'}">${ok?'Confirmed':'Needs review'}</span></td><td class="num"><button class="btn ${ok?'ghost':'dark'}" onclick="go('check','${id}')">${ok?'Open':'Review'}</button></td></tr>`);
+    const x=sample(id), st=state.status[id], ok=st==='ok';
+    const label = ok?'Confirmed': st==='reading'?'Reading…': st==='error'?'Couldn\'t read':'Needs review';
+    rows.push(`<tr><td><b>${x.supplier}</b><div class="sm">${x.fields[1][1]}${x.live?' · read by AI':''}</div></td><td>${x.docType}</td><td class="num">${ok?fmt(x.vat):'<span class="sm">pending</span>'}</td><td><span class="st ${ok?'ok':'rev'}">${label}</span></td><td class="num"><button class="btn ${ok?'ghost':'dark'}" onclick="go('check','${id}')">${ok?'Open':'Review'}</button></td></tr>`);
   });
   BASE.forEach(b=>rows.push(`<tr><td><b>${b.supplier}</b><div class="sm">${b.ref.split(' · ')[1]}</div></td><td>${b.type}</td><td class="num">${fmt(b.vat)}</td><td><span class="st ok">Confirmed</span></td><td></td></tr>`));
   $('billRows').innerHTML=rows.join('');
@@ -672,11 +700,146 @@ const drop=$('drop');
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>fileChosen(e.dataTransfer.files[0]));
 $('file').addEventListener('change',e=>fileChosen(e.target.files[0]));
+let pendingFile=null;
 function fileChosen(f){
-  if(!f) return;
-  const n=$('fileNote'); n.classList.remove('hide');
-  n.innerHTML=`<b>${f.name.replace(/[<>&]/g,'')}</b> was not uploaded. This prototype doesn't read your own files yet, and nothing leaves your device. Try one of the sample bills below to see how it works.`;
   $('file').value='';
+  if(!f) return;
+  const n=$('fileNote'), c=$('consent');
+  const isPdf = f.type==='application/pdf' || /\.pdf$/i.test(f.name);
+  const isImg = /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+  if(!isPdf && !isImg){ n.classList.remove('hide'); n.innerHTML='That file type isn\'t supported. Use a photo (JPG, PNG) or a PDF.'; c.classList.add('hide'); return; }
+  if(isPdf && f.size>3*1024*1024){ n.classList.remove('hide'); n.innerHTML='That PDF is over 3 MB. Try a smaller PDF or a photo of the bill.'; c.classList.add('hide'); return; }
+  if(f.size>20*1024*1024){ n.classList.remove('hide'); n.innerHTML='That file is too large (over 20 MB).'; c.classList.add('hide'); return; }
+  n.classList.add('hide'); pendingFile=f;
+  c.classList.remove('hide');
+  c.innerHTML=`<div class="fn">${esc(f.name)}</div>
+    <p><b>Use fictional or anonymised bills only.</b> Don't upload bills with real customers' details, personal information or bank details.</p>
+    <p class="sm">The image is sent to an AI model (via Vercel AI Gateway) to be read. Mo Partner doesn't store it, and nothing is sent to MRA.</p>
+    <label><input type="checkbox" id="consentBox"> This bill is fictional or anonymised.</label>
+    <div class="row"><button class="btn dark" id="readBtn" disabled>Read this bill with AI</button><button class="btn ghost" id="cancelBtn">Cancel</button></div>`;
+  $('consentBox').onchange=e=>{$('readBtn').disabled=!e.target.checked};
+  $('cancelBtn').onclick=()=>{pendingFile=null; c.classList.add('hide');};
+  $('readBtn').onclick=()=>{ const file=pendingFile; pendingFile=null; c.classList.add('hide'); startRead(file); };
+  c.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function loadImg(src){ return new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; }); }
+function b64FromBuffer(buf){ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); }
+async function toPayload(f){
+  if(f.type==='application/pdf' || /\.pdf$/i.test(f.name)){
+    return {data:b64FromBuffer(await f.arrayBuffer()), mediaType:'application/pdf', preview:null};
+  }
+  const url=URL.createObjectURL(f);
+  try{
+    const img=await loadImg(url), max=1600, k=Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
+    const cv=document.createElement('canvas'); cv.width=Math.round(img.naturalWidth*k); cv.height=Math.round(img.naturalHeight*k);
+    const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
+    const dataUrl=cv.toDataURL('image/jpeg',0.85);
+    return {data:dataUrl.split(',')[1], mediaType:'image/jpeg', preview:dataUrl};
+  } finally { URL.revokeObjectURL(url); }
+}
+async function startRead(f){
+  const id='u'+(++liveN);
+  const bill={id, live:true, name:f.name, supplier:esc(f.name), docType:'Reading…', chip:'inv', key:'ok',
+    fields:[['File',esc(f.name)],['Name',esc(f.name)]], flags:[], excl:0, vat:0, total:0, cur:'MUR', typedWrong:null,
+    paperClass:'photo', paper:''};
+  LIVE.push(bill); state.uploaded.push(id); state.status[id]='reading';
+  go('check', id);
+  try{
+    bill._payload = await toPayload(f);
+  }catch(e){
+    bill.error='This image couldn\'t be opened in your browser. Try a JPG or PNG photo.'; state.status[id]='error'; refreshLive(id); return;
+  }
+  bill.paper = bill._payload.preview ? `<img src="${bill._payload.preview}" alt="Uploaded bill">` : `<div class="pdfcard">PDF uploaded<b>${esc(f.name)}</b></div>`;
+  refreshLive(id);
+  callReader(bill);
+}
+async function callReader(bill){
+  const id=bill.id; state.status[id]='reading'; bill.error=null; refreshLive(id);
+  try{
+    const r=await fetch('/api/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:bill._payload.data, mediaType:bill._payload.mediaType})});
+    let j=null; try{ j=await r.json(); }catch(e){}
+    if(!r.ok || !j || !j.ok) throw new Error((j&&j.error) || 'The bill could not be read right now. Try again, or use a sample bill.');
+    Object.assign(bill, buildBill(j.result), {ms:j.ms});
+    state.status[id]='new';
+  }catch(e){
+    bill.error = (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message)) ? e.message : 'Couldn\'t reach the reader. Check your connection and try again.';
+    state.status[id]='error'; if(bill.docType==='Reading…') bill.docType='—';
+  }
+  refreshLive(id, true);
+}
+function refreshLive(id, animate){
+  if(state.current===id && !$('v-check').classList.contains('hide')) renderCheck(!!animate);
+  if(!$('v-bills').classList.contains('hide')) renderBills();
+}
+function retryRead(){ const b=sample(state.current); if(b&&b._payload) callReader(b); }
+function removeLive(){
+  const id=state.current; const i=LIVE.findIndex(b=>b.id===id); if(i>=0) LIVE.splice(i,1);
+  state.uploaded=state.uploaded.filter(x=>x!==id); delete state.status[id]; state.current=null; go('bills');
+}
+
+/* rules: AI reads, simple rules decide the VAT treatment */
+const BRN_RE=/^[A-Z]\d{8}$/i, VATNO_RE=/^\d{8}$/;
+const r2 = n => Math.round(n*100)/100;
+function buildBill(r){
+  const cur = (r.currency||'MUR').toUpperCase().replace(/^RS$|^RUPEES?$/,'MUR');
+  const country = r.supplier_country||'';
+  const foreign = cur!=='MUR' || r.document_type==='foreign_invoice' || (country && !/maurit/i.test(country));
+  const cn = r.document_type==='credit_note';
+  const vatNo = (r.supplier_vat_number||'').replace(/^VAT\s*(no\.?|number)?\s*:?\s*/i,'').replace(/\s+/g,'');
+  const brn = (r.supplier_brn||'').replace(/\s+/g,'');
+  const printedVat = r.vat_amount!=null && r.vat_amount>0 ? r.vat_amount : 0;
+  const noVat = !foreign && !vatNo && !printedVat;
+  let total = r.total!=null ? r.total : null, excl = r.amount_excl_vat!=null ? r.amount_excl_vat : null;
+  if(total==null && excl!=null) total = excl + printedVat;
+  if(excl==null && total!=null) excl = total - printedVat;
+  total = total||0; excl = excl||0;
+  let claim = (foreign||noVat) ? 0 : printedVat;
+  const sign = cn ? -1 : 1;
+  const unsure = new Set(r.uncertain_fields||[]);
+  const key = cn ? 'cn' : foreign ? 'fx' : noVat ? 'nv' : 'ok';
+  const docType = cn ? 'Credit note' : foreign ? 'Foreign invoice' : r.document_type==='utility_bill' ? 'Utility bill'
+    : noVat ? 'Receipt (no VAT)' : r.document_type==='receipt' ? 'Receipt' : r.document_type==='other' ? 'Other document' : 'Tax invoice';
+  const chip = cn ? 'cn' : foreign ? 'fx' : noVat ? 'nv' : 'inv';
+  const d = r.document_date_iso ? new Date(r.document_date_iso+'T12:00:00') : null;
+  const dateNote = d && !isNaN(d) ? 'Read as '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'Read from the document';
+  const fields = [
+    ['Document type', esc(r.document_title || docType), 'Detected by AI'],
+    [cn?'Credit note number':'Document number', esc(r.document_number||'Not found'), r.document_number?'Read from the document':'Not on the document', unsure.has('document_number')],
+    ['Supplier', esc(r.supplier_name||'Not found'), country?esc(country):'Read from the document', unsure.has('supplier_name')],
+  ];
+  if(cn) fields.push(['Refers to invoice', esc(r.referenced_invoice||'Not found'), r.referenced_invoice?'Read from the document':'No original invoice shown', unsure.has('referenced_invoice')||!r.referenced_invoice]);
+  if(!foreign){
+    fields.push(['Supplier BRN', esc(brn||'Not found'), !brn?'Not on the document':BRN_RE.test(brn)?'Format OK':'Unusual format', unsure.has('supplier_brn')||(brn&&!BRN_RE.test(brn))]);
+    fields.push(['Supplier VAT number', esc(vatNo||'Not found'), !vatNo?'No VAT number on the bill':VATNO_RE.test(vatNo)?'Format OK':'Unusual format', unsure.has('supplier_vat_number')||!vatNo||!VATNO_RE.test(vatNo)]);
+  }
+  fields.push(['Date', esc(r.document_date||'Not found'), unsure.has('document_date')?dateNote+': please check':dateNote, unsure.has('document_date')]);
+  fields.push(['Currency', esc(cur), cur==='MUR'?'Local bill':'Foreign currency', unsure.has('currency')]);
+
+  const flags=[];
+  if(r.is_bill===false) flags.push(['warn','This may not be a bill','The AI didn\'t recognise a supplier bill, invoice, receipt or credit note in this image. Check the fields before confirming.']);
+  if(cn) flags.push(['warn','This is a credit note: amounts reversed',`Why: the document is titled "${esc(r.document_title||'Credit note')}"${r.referenced_invoice?` and refers to invoice ${esc(r.referenced_invoice)}`:''}. A credit note reduces the VAT you can claim, so Mo Partner records the amounts as negative.`]);
+  if(foreign) flags.push(['warn','Foreign bill: no Mauritian VAT on it',`Why: ${country&&!/maurit/i.test(country)?'the supplier is in '+esc(country):'the amounts are in '+esc(cur)}, and no Mauritian VAT is charged, so there is no input VAT to claim on this bill. Check with your accountant how to record the import.`]);
+  if(noVat && !cn) flags.push(['warn','No VAT to claim on this bill','Why: the bill shows no VAT number and no VAT amount, so the supplier is probably not VAT-registered. Mo Partner records input VAT as Rs 0.00.']);
+  if(r.amount_excl_vat!=null && r.total!=null){
+    const add = r.amount_excl_vat + printedVat;
+    if(Math.abs(add - r.total) > 1) flags.push(['warn','The amounts don\'t add up',`${fmtC(r.amount_excl_vat,cur)} + ${fmtC(printedVat,cur)} = ${fmtC(r2(add),cur)}, but the total says ${fmtC(r.total,cur)}. Check the bill.`]);
+  }
+  if(!foreign && printedVat && r.amount_excl_vat){
+    const rate = printedVat / r.amount_excl_vat;
+    if(Math.abs(rate-0.15) > 0.01) flags.push(['info','VAT isn\'t 15%',`The VAT shown is ${(rate*100).toFixed(1)}% of the amount before VAT. Mauritian VAT is 15%, so check the bill.`]);
+  }
+  const nUnsure = fields.filter(f=>f[3]).length;
+  if(nUnsure) flags.push(['info',`${nUnsure} field${nUnsure>1?'s':''} to check`,'Fields the AI wasn\'t sure about, or that failed a format check, are highlighted for you.']);
+  if(!flags.some(f=>f[0]==='warn')) flags.unshift(['ok','No issues found',`A standard ${docType.toLowerCase()} from a VAT-registered supplier${r.amount_excl_vat!=null&&r.total!=null?', and the amounts add up':''}.`]);
+
+  let typedWrong=null;
+  if(cn && printedVat) typedWrong = printedVat;
+  else if(noVat && total) typedWrong = r2(total*15/115);
+  return {
+    supplier: esc(r.supplier_name||'Unknown supplier'), docType, chip, key, cur,
+    excl: r2(sign*excl), vat: r2(sign*claim), total: r2(sign*total), printedVat: r2(sign*printedVat),
+    typedWrong: typedWrong!=null ? r2(typedWrong) : null, fields, flags
+  };
 }
 
 /* check */
@@ -688,17 +851,38 @@ function renderCheck(animate){
   $('checkEmpty').classList.toggle('hide', !!x);
   $('checkBody').classList.toggle('hide', !x);
   if(!x) return;
-  const done = state.status[id]==='ok';
-  const fresh = animate && state.status[id]==='new';
-  $('checkSub').textContent=`Supplier bills / ${x.fields[1][1]}`;
+  const st = state.status[id];
+  const done = st==='ok';
+  const fresh = animate && st==='new';
+  $('checkSub').innerHTML=`Supplier bills / ${x.fields[1][1]}`;
+  $('docWrap').classList.toggle('scan-loop', st==='reading');
+  $('docCap').textContent = x.live ? 'Your uploaded file. Mo Partner doesn\'t store it.' : 'Highlights show where each field was read from.';
+  if(st==='reading' || st==='error'){
+    $('paper').className='paper photo'; $('paper').innerHTML=x.paper||'<div class="pdfcard">Preparing the file…</div>';
+    $('typeBar').innerHTML='<span class="aibadge">Live AI reading</span>'; $('typeBar').style.opacity=1;
+    $('confirmedBox').classList.add('hide'); $('compare').classList.remove('show'); $('totals').classList.remove('in'); $('totals').innerHTML='';
+    if(st==='reading'){
+      $('statusLine').innerHTML='<span class="dot"></span> Reading with AI… this takes a few seconds';
+      $('flags').innerHTML=''; $('fields').innerHTML='<div class="skel"></div>'.repeat(6); $('actions').innerHTML='';
+    } else {
+      $('statusLine').innerHTML='';
+      $('flags').innerHTML=`<div class="flag warn in"><div class="fi">!</div><div><b>Couldn't read this bill</b><span>${esc(x.error)}</span></div></div>`;
+      $('fields').innerHTML='';
+      $('actions').innerHTML=`${x._payload?'<button class="btn dark" onclick="retryRead()">Try again</button>':''}<button class="btn" onclick="removeLive()">Remove</button><button class="btn ghost" data-go="bills">Use a sample bill</button>`;
+      $('actions').style.opacity=1;
+    }
+    return;
+  }
   $('paper').className='paper '+(x.paperClass||'')+(x.key==='cn'?' has-stamp':'');
   $('paper').innerHTML=x.paper;
   // type bar
-  $('typeBar').innerHTML=`<span class="sm">Detected as</span><span class="chip ${x.chip}">${x.docType}</span>`;
+  $('typeBar').innerHTML=`<span class="sm">Detected as</span><span class="chip ${x.chip}">${x.docType}</span>${x.live?'<span class="aibadge">Read by AI</span>':''}`;
   // fields
   $('fields').innerHTML=x.fields.map(f=>`<div class="f${f[3]?' unsure':''}"><div class="l">${f[0]}</div><div class="v">${f[1]}</div><div class="s">${f[2]}</div></div>`).join('');
   $('flags').innerHTML=x.flags.map(f=>`<div class="flag ${f[0]}"><div class="fi">${f[0]==='warn'?'!':f[0]==='ok'?'✓':'i'}</div><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join('');
-  $('totals').innerHTML=`<div><div class="l">Excluding VAT</div><div class="v">${fmt(x.excl)}</div></div><div><div class="l">VAT</div><div class="v">${fmt(x.vat)}</div></div><div><div class="l">Total</div><div class="v">${fmt(x.total)}</div></div>`;
+  $('totals').innerHTML = x.live
+    ? `<div><div class="l">Excluding VAT</div><div class="v">${fmtC(x.excl,x.cur)}</div></div><div><div class="l">VAT to claim</div><div class="v">${fmt(x.vat)}</div></div><div><div class="l">Total</div><div class="v">${fmtC(x.total,x.cur)}</div></div>`
+    : `<div><div class="l">Excluding VAT</div><div class="v">${fmt(x.excl)}</div></div><div><div class="l">VAT</div><div class="v">${fmt(x.vat)}</div></div><div><div class="l">Total</div><div class="v">${fmt(x.total)}</div></div>`;
   // compare
   const cmp=$('compare'); cmp.classList.remove('show');
   if(x.typedWrong!=null){
@@ -722,20 +906,24 @@ function renderCheck(animate){
   const all=[...document.querySelectorAll('#fields .f, #flags .flag')];
   if(fresh){
     state.status[id]='review';
-    $('statusLine').innerHTML='<span class="dot"></span> Reading the document…';
-    const w=$('docWrap'); w.classList.remove('scanning'); void w.offsetWidth; w.classList.add('scanning');
+    $('statusLine').innerHTML= x.live ? '<span class="dot"></span> Filling in what the AI read…' : '<span class="dot"></span> Reading the document…';
+    const w=$('docWrap'); w.classList.remove('scanning'); if(!x.live){ void w.offsetWidth; w.classList.add('scanning'); }
     $('typeBar').style.opacity=0; $('totals').classList.remove('in'); $('actions').style.opacity=0;
     document.querySelectorAll('#fields .f').forEach((el,i)=>timers.push(setTimeout(()=>el.classList.add('in'),700+i*170)));
     const tF=700+x.fields.length*170;
     timers.push(setTimeout(()=>{ $('statusLine').innerHTML='<span class="dot"></span> Checking what it means…'; $('totals').classList.add('in'); },tF));
     timers.push(setTimeout(()=>{ $('typeBar').style.opacity=1; $('typeBar').style.transition='.3s'; },tF+400));
     document.querySelectorAll('#flags .flag').forEach((el,i)=>timers.push(setTimeout(()=>el.classList.add('in'),tF+700+i*350)));
-    timers.push(setTimeout(()=>{ $('statusLine').innerHTML='Read in 2.4 s · '+x.fields.filter(f=>f[3]).length+' field(s) to check'; $('actions').style.opacity=1; $('actions').style.transition='.3s'; if(x.typedWrong!=null) cmp.classList.add('show'); },tF+700+x.flags.length*350+200));
+    timers.push(setTimeout(()=>{ $('statusLine').innerHTML=readLine(x); $('actions').style.opacity=1; $('actions').style.transition='.3s'; if(x.typedWrong!=null) cmp.classList.add('show'); },tF+700+x.flags.length*350+200));
   } else {
     all.forEach(el=>el.classList.add('in')); $('totals').classList.add('in'); $('typeBar').style.opacity=1; $('actions').style.opacity=1;
-    $('statusLine').innerHTML= done?'Confirmed':'Read in 2.4 s · '+x.fields.filter(f=>f[3]).length+' field(s) to check';
+    $('statusLine').innerHTML= done?'Confirmed':readLine(x);
     if(x.typedWrong!=null) cmp.classList.add('show');
   }
+}
+function readLine(x){
+  const n=x.fields.filter(f=>f[3]).length;
+  return (x.live&&x.ms ? `Read by AI in ${(x.ms/1000).toFixed(1)} s` : 'Read in 2.4 s')+' · '+n+' field(s) to check';
 }
 function renderActions(done){
   const x=sample(state.current);
@@ -857,7 +1045,7 @@ $('themeBtn').addEventListener('click',()=>setTheme(document.documentElement.get
     (mq.addEventListener?mq.addEventListener.bind(mq,'change'):mq.addListener.bind(mq))(e=>setTheme(e.matches?'dark':'light',false)); }
 })();
 
-$('reset').onclick=()=>{ state=fresh(); $('fileNote').classList.add('hide'); go('intro'); toast('Demo reset'); };
+$('reset').onclick=()=>{ LIVE.length=0; pendingFile=null; $('consent').classList.add('hide'); state=fresh(); $('fileNote').classList.add('hide'); go('intro'); toast('Demo reset'); };
 
 /* boot */
 (function(){

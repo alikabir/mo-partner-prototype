@@ -1,0 +1,10 @@
+{
+  "name": "mo-partner-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Mo Partner prototype: reads and checks supplier bills (fictional data only).",
+  "dependencies": {
+    "ai": "^7.0.184",
+    "zod": "^4.0.0"
+  }
+}
