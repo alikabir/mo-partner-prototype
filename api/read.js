@@ -7,7 +7,7 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { z } from 'zod';
 
 // Free option: a Google AI Studio key (no card) in GEMINI_API_KEY. Otherwise falls back to Vercel AI Gateway.
-const GKEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || '';
+const GKEY = process.env.GEMINI_API_KEY || process.env.GEMINIKEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || '';
 const google = GKEY ? createGoogleGenerativeAI({ apiKey: GKEY }) : null;
 const MODELS = google
   ? (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'])
