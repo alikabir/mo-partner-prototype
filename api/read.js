@@ -3,9 +3,16 @@
 // Returns { ok: true, result, ms, model } or { ok: false, error }.
 // The image is sent to the model and is not stored anywhere by this function.
 import { generateText, Output } from 'ai';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { z } from 'zod';
 
-const MODEL = 'google/gemini-2.5-flash';
+// Free option: a Google AI Studio key (no card) in GEMINI_API_KEY. Otherwise falls back to Vercel AI Gateway.
+const GKEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || '';
+const google = GKEY ? createGoogleGenerativeAI({ apiKey: GKEY }) : null;
+const MODELS = google
+  ? (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'])
+  : ['google/gemini-2.5-flash'];
+let MODEL = (google ? 'google:' : '') + MODELS[0];
 const MAX_B64 = 4_000_000; // ~3 MB of file data; the page resizes photos before upload
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 const FIELDS = ['document_type', 'supplier_name', 'supplier_brn', 'supplier_vat_number', 'document_number',
@@ -57,9 +64,24 @@ function limited(ip) {
 }
 
 async function read(data, mediaType) {
+  let last;
+  for (const id of [...new Set(MODELS)]) {
+    try { const r = await readWith(id, data, mediaType); MODEL = (google ? 'google:' : '') + id; return r; }
+    catch (e) {
+      last = e;
+      const m = String(e?.message) + ' ' + String(e?.statusCode || '');
+      // try the next model only when this one is missing, retired or over its free quota
+      if (!/not found|404|not supported|deprecated|429|quota|exhausted|rate/i.test(m)) throw e;
+      console.warn('model', id, 'unavailable:', String(e?.message).slice(0, 160));
+    }
+  }
+  throw last;
+}
+
+async function readWith(id, data, mediaType) {
   const t0 = Date.now();
   const { output } = await generateText({
-    model: MODEL,
+    model: google ? google(id) : id,
     system: SYSTEM,
     output: Output.object({ schema }),
     maxOutputTokens: 2000,

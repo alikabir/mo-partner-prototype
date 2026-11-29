@@ -5,6 +5,7 @@
   "description": "Mo Partner prototype: reads and checks supplier bills (fictional data only).",
   "dependencies": {
     "ai": "^7.0.184",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "@ai-sdk/google": "^4.0.128"
   }
 }

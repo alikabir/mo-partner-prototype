@@ -21,7 +21,7 @@ Clickable prototype of **Mo Partner**, a tool that reads and checks supplier bil
 
 ## Real AI reading
 
-Upload a photo or PDF of a bill on the **Supplier bills** screen. The page resizes the photo, then `api/read.js` (a Vercel function) sends it to **Gemini 2.5 Flash** through **Vercel AI Gateway**, which returns the fields as structured data (supplier, BRN, VAT number, dates, amounts, document type, fields it wasn't sure about).
+Upload a photo or PDF of a bill on the **Supplier bills** screen. The page resizes the photo, then `api/read.js` (a Vercel function) sends it to **Gemini Flash**, which returns the fields as structured data (supplier, BRN, VAT number, dates, amounts, document type, fields it wasn't sure about).
 
 Simple rules in the page then decide the VAT treatment, each with a reason:
 
@@ -36,7 +36,7 @@ Simple rules in the page then decide the VAT treatment, each with a reason:
 ## How it's built
 
 - `index.html`: the whole front end (HTML, CSS, vanilla JavaScript)
-- `api/read.js`: the bill-reading function (AI SDK + Vercel AI Gateway; authenticates automatically on Vercel)
+- `api/read.js`: the bill-reading function (AI SDK). Uses a free Google AI Studio key if `GEMINI_API_KEY` is set in Vercel (no card needed), otherwise Vercel AI Gateway
 - `samples/`: fictional bill photos to try the upload with
 
 Five built-in sample bills still play instantly without an upload. AI only reads and classifies; the VAT arithmetic and deadlines are plain rules, and a person confirms every bill before it counts.
