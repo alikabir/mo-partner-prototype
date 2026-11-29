@@ -39,21 +39,28 @@ document.documentElement.setAttribute('data-theme',t)})();
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
 button{font:inherit;cursor:pointer}
-.app{display:flex;min-height:100vh}
+.app{min-height:100vh}
 /* sidebar */
-.side{width:230px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:17.5px;letter-spacing:-.02em;margin:0 6px 18px}
+.side{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;overflow:hidden;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:17.5px;letter-spacing:-.02em;margin:0 6px 18px;white-space:nowrap}
+.lbl{white-space:nowrap}
 .logo{width:32px;height:32px;flex:none;display:block}
-.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:0;background:none;text-align:left;color:var(--ink);font-size:14.5px}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;border:0;background:none;text-align:left;color:var(--ink);font-size:14.5px;width:100%;flex:none;white-space:nowrap;overflow:hidden}
 .nav:hover{background:var(--bg)}
 .nav.on{color:var(--act-ink)}
-.nav .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--line);color:var(--ink)}
+.nav .n{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--line);color:var(--ink)}
 .nav.on .n{background:var(--act-n-bg);color:var(--act-n-ink)}
-.side .ctl{margin-top:auto;background:var(--bg);border-radius:12px;padding:12px;font-size:12.5px;color:var(--muted)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.side .ctl{background:var(--bg);border-radius:12px;padding:12px;font-size:12.5px;color:var(--muted);width:212px}
+.themebtn .n svg{width:12px;height:12px;transition:transform .45s var(--ease)}
+.themebtn .sun{display:none}
+:root[data-theme=dark] .themebtn .sun{display:block}
+:root[data-theme=dark] .themebtn .moon{display:none}
+.themebtn.spin svg{transform:rotate(-90deg)}
 .side .ctl b{color:var(--ink)}
 .reset{margin-top:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:12.5px}
 /* main */
-main{flex:1;min-width:0;padding:26px 32px 60px}
+main{min-width:0;margin-left:240px;padding:26px 32px 60px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
 h1{font-size:26px;margin:0 0 2px;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:14px}
@@ -225,11 +232,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .verdict .src{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
 /* motion */
 html,body{transition:background-color .35s ease,color .35s ease}
-.side{z-index:5}
 .nav{position:relative;z-index:1;transition:color .3s var(--ease),background-color .2s ease}
 .nav.on:hover{background:transparent}
 .nav .n{transition:background-color .3s var(--ease),color .3s var(--ease)}
-.nav-ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:10px;background:var(--act-bg);z-index:0;pointer-events:none;opacity:0;
+.nav-ind{position:absolute;left:14px;top:0;width:calc(100% - 28px);height:0;border-radius:10px;background:var(--act-bg);z-index:0;pointer-events:none;opacity:0;
   transition:transform .42s var(--ease),width .42s var(--ease),height .42s var(--ease),background-color .35s ease}
 .nav-ind.ready{opacity:1}
 section.view-in{animation:viewIn .42s var(--ease) both}
@@ -243,13 +249,6 @@ section.view-in{animation:viewIn .42s var(--ease) both}
 .toast{transition:opacity .3s var(--ease),transform .3s var(--ease)}
 html.theming,html.theming *,html.theming *::before,html.theming *::after{transition:background-color .4s ease,border-color .4s ease,color .4s ease,fill .4s ease,box-shadow .4s ease!important}
 /* theme toggle */
-.theme{margin-left:auto;flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
-.theme:hover{border-color:var(--line2)}
-.theme svg{width:17px;height:17px;transition:transform .45s var(--ease)}
-.theme .sun{display:none}
-:root[data-theme=dark] .theme .sun{display:block}
-:root[data-theme=dark] .theme .moon{display:none}
-.theme.spin svg{transform:rotate(-90deg)}
 :root[data-theme=dark] .paper{box-shadow:0 2px 14px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* real AI reading */
@@ -276,6 +275,15 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
 .toast.in{opacity:1;transform:translateX(-50%)}
 .foot{margin-top:28px;font-size:12px;color:var(--muted)}
 .hide{display:none!important}
+/* collapsed rail: hover to expand */
+@media (hover:hover) and (min-width:761px){
+  .side{width:72px;transition:width .32s var(--ease) .12s,box-shadow .32s ease .12s}
+  .side:hover,.side:has(:focus-visible){width:240px;box-shadow:0 12px 40px rgba(0,0,0,.14);transition-delay:.05s}
+  :root[data-theme=dark] .side:hover,:root[data-theme=dark] .side:has(:focus-visible){box-shadow:0 12px 40px rgba(0,0,0,.55)}
+  main{margin-left:72px}
+  .side .lbl,.side .ctl{opacity:0;transition:opacity .12s ease}
+  .side:hover .lbl,.side:has(:focus-visible) .lbl,.side:hover .ctl,.side:has(:focus-visible) .ctl{opacity:1;transition:opacity .25s ease .16s}
+}
 /* responsive */
 @media (max-width:980px){
   .grid2{grid-template-columns:1fr}
@@ -284,15 +292,18 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
   .eqrow .op{display:none}
 }
 @media (max-width:760px){
-  .app{display:block}
-  .side{position:sticky;top:0;z-index:10;width:auto;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .side{position:sticky;top:0;bottom:auto;width:auto;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
   .brand{margin:0 8px 0 2px;font-size:15px}
-  .brand span{display:none}
-  .theme{margin-left:6px;width:32px;height:32px}
-  .nav{padding:8px 10px;white-space:nowrap;font-size:13.5px}
+  .brand .lbl{display:none}
+  .nav{padding:8px 10px;width:auto;font-size:13.5px}
   .nav .n{display:none}
+  .nav-ind{left:0;width:0}
+  .side-foot{margin:0 0 0 auto;flex-direction:row}
+  .themebtn{padding:8px}
+  .themebtn .n{display:grid;width:24px;height:24px}
+  .themebtn .lbl{display:none}
   .side .ctl{display:none}
-  main{padding:18px 14px 50px}
+  main{margin-left:0;padding:18px 14px 50px}
   h1{font-size:22px}
   .hero{padding:26px}
   .hero h2{font-size:30px}
@@ -319,12 +330,15 @@ html.theming,html.theming *,html.theming *::before,html.theming *::after{transit
 <div class="app">
   <aside class="side">
     <span class="nav-ind" id="navInd"></span>
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFC72C"/><path d="M14 44V27c0-4 3-7 7-7s7 3 7 7v17M28 27c0-4 3-7 7-7s7 3 7 7v17" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="44" r="4" fill="#111"/></svg><span>mo partner</span><button class="theme" id="themeBtn" aria-label="Switch to dark mode" title="Dark / light mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button></div>
-    <button class="nav" data-go="intro"><span class="n">i</span>What it is</button>
-    <button class="nav" data-go="bills"><span class="n">1</span>Supplier bills</button>
-    <button class="nav" data-go="check" id="navCheck"><span class="n">2</span>Check a bill</button>
-    <button class="nav" data-go="vat"><span class="n">3</span>VAT calendar</button>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFC72C"/><path d="M14 44V27c0-4 3-7 7-7s7 3 7 7v17M28 27c0-4 3-7 7-7s7 3 7 7v17" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="44" r="4" fill="#111"/></svg><span class="lbl">mo partner</span></div>
+    <button class="nav" data-go="intro" title="What it is"><span class="n">i</span><span class="lbl">What it is</span></button>
+    <button class="nav" data-go="bills" title="Supplier bills"><span class="n">1</span><span class="lbl">Supplier bills</span></button>
+    <button class="nav" data-go="check" id="navCheck" title="Check a bill"><span class="n">2</span><span class="lbl">Check a bill</span></button>
+    <button class="nav" data-go="vat" title="VAT calendar"><span class="n">3</span><span class="lbl">VAT calendar</span></button>
+    <div class="side-foot">
+    <button class="nav themebtn" id="themeBtn" aria-label="Switch to dark mode"><span class="n"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></span><span class="lbl" id="themeLbl">Dark mode</span></button>
     <div class="ctl"><b>You stay in control.</b> A person confirms every bill. Nothing is sent to MRA automatically.<br><button class="reset" id="reset">Reset demo</button></div>
+    </div>
   </aside>
 
   <main>
@@ -1021,8 +1035,9 @@ document.addEventListener('click', e=>{ const b=e.target.closest('#seg button');
 function moveInd(instant){
   const on=document.querySelector('.nav.on'), ind=$('navInd'); if(!on||!ind) return;
   if(instant || !ind.classList.contains('ready')){ ind.style.transition='none'; }
-  ind.style.width=on.offsetWidth+'px'; ind.style.height=on.offsetHeight+'px';
-  ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+  ind.style.height=on.offsetHeight+'px';
+  if(window.innerWidth<=760){ ind.style.width=on.offsetWidth+'px'; ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`; }
+  else { ind.style.width=''; ind.style.transform=`translateY(${on.offsetTop}px)`; }
   if(!ind.classList.contains('ready') || instant){ void ind.offsetWidth; ind.style.transition=''; ind.classList.add('ready'); }
   if(window.innerWidth<=760){ const side=on.parentElement; const l=on.offsetLeft-12, r=on.offsetLeft+on.offsetWidth+12;
     if(l<side.scrollLeft || r>side.scrollLeft+side.clientWidth) side.scrollTo({left:Math.max(0,l-40),behavior:'smooth'}); }
@@ -1035,12 +1050,14 @@ function setTheme(t, save){
   root.classList.add('theming'); root.setAttribute('data-theme',t);
   if(save){ try{localStorage.setItem('mp-theme',t)}catch(e){} }
   const b=$('themeBtn'); b.setAttribute('aria-label', t==='dark'?'Switch to light mode':'Switch to dark mode');
+  $('themeLbl').textContent = t==='dark'?'Light mode':'Dark mode';
   b.classList.add('spin'); setTimeout(()=>b.classList.remove('spin'),450);
   clearTimeout(setTheme._t); setTheme._t=setTimeout(()=>root.classList.remove('theming'),450);
 }
 $('themeBtn').addEventListener('click',()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark', true));
 (function(){ let saved=null; try{saved=localStorage.getItem('mp-theme')}catch(e){}
-  const b=$('themeBtn'); b.setAttribute('aria-label', document.documentElement.getAttribute('data-theme')==='dark'?'Switch to light mode':'Switch to dark mode');
+  const b=$('themeBtn'), dk=document.documentElement.getAttribute('data-theme')==='dark';
+  b.setAttribute('aria-label', dk?'Switch to light mode':'Switch to dark mode'); $('themeLbl').textContent = dk?'Light mode':'Dark mode';
   if(!saved && window.matchMedia){ const mq=matchMedia('(prefers-color-scheme: dark)');
     (mq.addEventListener?mq.addEventListener.bind(mq,'change'):mq.addListener.bind(mq))(e=>setTheme(e.matches?'dark':'light',false)); }
 })();
