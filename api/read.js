@@ -10,7 +10,7 @@ import { z } from 'zod';
 const GKEY = process.env.GEMINI_API_KEY || process.env.GEMINIKEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || '';
 const google = GKEY ? createGoogleGenerativeAI({ apiKey: GKEY }) : null;
 const MODELS = google
-  ? (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'])
+  ? (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'])
   : ['google/gemini-2.5-flash'];
 let MODEL = (google ? 'google:' : '') + MODELS[0];
 const MAX_B64 = 4_000_000; // ~3 MB of file data; the page resizes photos before upload
@@ -71,7 +71,7 @@ async function read(data, mediaType) {
       last = e;
       const m = String(e?.name) + ' ' + String(e?.message) + ' ' + String(e?.statusCode || e?.lastError?.statusCode || '');
       // try the next model only when this one is missing, retired or over its free quota
-      if (!/not found|404|not supported|deprecated|429|quota|exhausted|rate|high demand|overloaded|unavailable|503|500|retry/i.test(m)) throw e;
+      if (!/not found|404|not supported|deprecated|429|quota|exhausted|rate|high demand|overloaded|unavailable|503|500|retry|timeout|abort/i.test(m)) throw e;
       console.warn('model', id, 'unavailable:', String(e?.message).slice(0, 160));
     }
   }
@@ -86,7 +86,7 @@ async function readWith(id, data, mediaType) {
     output: Output.object({ schema }),
     maxOutputTokens: 2000,
     maxRetries: 1,
-    abortSignal: AbortSignal.timeout(25_000),
+    abortSignal: AbortSignal.timeout(18_000),
     messages: [{
       role: 'user',
       content: [
